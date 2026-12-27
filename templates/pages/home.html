@@ -1,0 +1,43 @@
+{% extends "layouts/base.html" %}
+{% block title %}Daily brain training{% endblock %}
+{% block content %}
+<section class="hero card">
+  <div class="floaters" aria-hidden="true">
+    <img src="/static/icons/crown-grid.svg" alt=""><img src="/static/icons/sol-luna.svg" alt=""><img src="/static/icons/trailline.svg" alt=""><img src="/static/icons/sumbreak.svg" alt="">
+  </div>
+  <h1>Give your mind a daily quest</h1>
+  <p class="lead">Nine short puzzles for logic, words, memory and numbers. A few minutes a day builds a habit you can see.</p>
+  <div class="row">
+    {% if ctx.user.is_some() %}
+    <a class="btn btn-primary" href="/dashboard">Open my dashboard</a>
+    {% else %}
+    <a class="btn btn-primary" href="/register">Create a free account</a>
+    <a class="btn btn-ghost" href="/games/crown-grid">Try a puzzle as guest</a>
+    <a class="btn btn-ghost" href="/login">Log in</a>
+    {% endif %}
+  </div>
+</section>
+<section class="grid grid-3">
+  <div class="card"><h3>Sharper reasoning</h3><p class="muted">Constraint puzzles train careful, step-by-step deduction.</p></div>
+  <div class="card"><h3>Richer vocabulary</h3><p class="muted">Word games exercise recall and association.</p></div>
+  <div class="card"><h3>Steady focus</h3><p class="muted">Short timed rounds make concentration a routine.</p></div>
+</section>
+<section class="card">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li>Pick a puzzle and start at Beginner.</li>
+    <li>Solve puzzles to earn XP and unlock harder tiers.</li>
+    <li>Play every day to grow your streak and climb the leaderboard.</li>
+  </ol>
+</section>
+<section class="card daily">
+  <span class="label">Today's challenge</span>
+  <h2>{{ featured }}</h2>
+  <p class="muted">A new featured puzzle every day, worth bonus XP.</p>
+  <a class="btn btn-primary" href="/daily-challenge">Take the challenge</a>
+</section>
+<h2>The games</h2>
+<div class="grid grid-3">
+  {% for g in games %}{% include "components/game_card.html" %}{% endfor %}
+</div>
+{% endblock %}

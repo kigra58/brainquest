@@ -1,0 +1,12 @@
+{% extends "layouts/auth.html" %}
+{% block title %}New password{% endblock %}
+{% block form %}
+<form class="card stack" method="post" action="/auth/reset">
+  <h1>Choose a new password</h1>
+  {% if let Some(e) = error %}<p class="alert alert-danger" role="alert">{{ e }}</p>{% endif %}
+  <input type="hidden" name="csrf" value="{{ ctx.csrf }}">
+  <input type="hidden" name="token" value="{{ token }}">
+  <label class="field">New password<input class="input" type="password" name="password" minlength="10" maxlength="128" autocomplete="new-password" required></label>
+  <button class="btn btn-primary">Save password</button>
+</form>
+{% endblock %}

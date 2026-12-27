@@ -1,0 +1,80 @@
+/* Light theme: white cards on a lavender wash, vivid violet with warm accents. */
+:root[data-theme="light"] {
+  --primary: #5b3fe0; --primary-strong: #4527c4; --on-primary: #ffffff;
+  --secondary: #c0369f; --accent: #f2700f;
+  --bg: #f1eefc; --surface: #ffffff; --surface-2: #ebe7fa;
+  --text: #1a1440; --muted: #575180; --border: #ddd7f5;
+  --success: #0f7a4d; --warning: #a85d00; --danger: #c4234a;
+  --shadow: 0 2px 4px rgb(64 41 160 / .06), 0 14px 32px rgb(64 41 160 / .12);
+  --shadow-lg: 0 24px 60px rgb(46 28 122 / .28);
+  --glow: 0 0 20px rgb(91 63 224 / .3);
+  color-scheme: light;
+
+  body { background-image: radial-gradient(55rem 38rem at 100% -5%, rgb(192 54 159 / .14), transparent 70%), radial-gradient(50rem 40rem at 0% 100%, rgb(91 63 224 / .16), transparent 70%), radial-gradient(35rem 25rem at 55% 45%, rgb(242 112 15 / .07), transparent 70%); }
+  .card { background: var(--surface); border-color: #e6e1fa; }
+  .sidebar { background: #fff; border-right-color: var(--border); box-shadow: 4px 0 24px rgb(64 41 160 / .07); }
+  .topbar { background: rgb(255 255 255 / .8); box-shadow: var(--shadow); border-color: #fff; }
+  .sidebar .nav-link.is-active { background: linear-gradient(100deg, #5b3fe0, #8a45d6); color: #fff; box-shadow: 0 8px 18px rgb(91 63 224 / .35); }
+  .btn-primary, .btn-primary:hover:not(:disabled) { background: linear-gradient(100deg, #5b3fe0, #a23fc4); color: #fff; }
+  .btn:not(.btn-primary, .btn-danger, .btn-ghost) { border-color: #d3ccf4; }
+  em { background: linear-gradient(100deg, #5b3fe0, #c0369f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* The XP card is the focal point of the dashboard. */
+  .xp-card { background: linear-gradient(150deg, #4a2fd0, #7b3bd1 55%, #b9379f); color: #fff; border-color: transparent; }
+  .xp-card .muted, .xp-card em { color: rgb(255 255 255 / .86); background: none; }
+  .xp-card .level-ring { background: conic-gradient(#ffd166 calc(var(--p, 0) * 1%), rgb(255 255 255 / .28) 0); filter: drop-shadow(0 10px 22px rgb(20 6 80 / .35)); }
+  .xp-card .level-ring::before { background: #5a34cf; }
+  .next-up { background: linear-gradient(180deg, #fff3e8, #fff 62%); border-color: #ffdfc2; }
+
+  /* Each stat tile gets its own soft colour. */
+  .grid-4 > .card { position: relative; overflow: hidden; }
+  .grid-4 > .card::after { content: ""; position: absolute; right: -28px; top: -28px; width: 88px; height: 88px; margin: 0; border-radius: 50%; background: currentColor; opacity: .1; }
+  .grid-4 > .card:nth-child(4n + 1) { background: #fff1e6; border-color: #ffd9b8; }
+  .grid-4 > .card:nth-child(4n + 2) { background: #fdebf6; border-color: #f7cbe7; }
+  .grid-4 > .card:nth-child(4n + 3) { background: #e8f8f0; border-color: #bfe9d4; }
+  .grid-4 > .card:nth-child(4n) { background: #e9efff; border-color: #c8d6fb; }
+  .grid-4 > .card:nth-child(4n + 1) .num { color: #c2560a; }
+  .grid-4 > .card:nth-child(4n + 2) .num { color: #b02a8c; }
+  .grid-4 > .card:nth-child(4n + 3) .num { color: #0f7a4d; }
+  .grid-4 > .card:nth-child(4n) .num { color: #2c52c9; }
+
+  /* Charts, calendar and progress. */
+  .progress { background: #e4dffa; }
+  .progress span { background: linear-gradient(90deg, #5b3fe0, #c0369f); }
+  .game-card .progress span { background: var(--tint); }
+  .heat { background: #e9e5fb; }
+  .heat-1 { background: #c6b9f7; } .heat-2 { background: #a48ef0; }
+  .heat-3 { background: #7f63e8; } .heat-4 { background: #5b3fe0; box-shadow: 0 3px 8px rgb(91 63 224 / .45); }
+  .bar-track { background: #f0edfc; }
+  .bar-track span { background: linear-gradient(180deg, #ffa04d, #ffd2ab); }
+
+  /* Medals use deeper metals so they read on white. */
+  .medal { background: #f3f1fc; border-color: #ded9f3; color: #8b85ad; }
+  .medal.is-unlocked { color: #fff; border-color: #fff; background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--m) 55%, #fff), var(--m) 70%); box-shadow: 0 0 0 3px var(--m), 0 10px 20px color-mix(in srgb, var(--m) 45%, transparent); }
+  .medal-completed { --m: #d99a00; } .medal-streak { --m: #ee6a10; } .medal-perfect { --m: #1480d6; }
+  .medal-speed { --m: #0f9d63; } .medal-game_types { --m: #7a45d8; } .medal-expert { --m: #d6305a; }
+  .player { background: linear-gradient(180deg, #ebe4ff, #fff 45%), #fff; }
+  .rank { border-color: #d99a00; color: #8f6500; background: #fff6da; box-shadow: 0 8px 18px rgb(217 154 0 / .25); }
+  .portrait { border-color: #fff; background: linear-gradient(140deg, #5b3fe0, #c0369f); color: #fff; box-shadow: 0 0 0 4px #e3b12b, 0 14px 30px rgb(91 63 224 / .3); }
+  .player-streak strong { color: #c2560a; }
+
+  /* Puzzle screens. */
+  .hud .tile { background: #f4f2fd; border-color: #e0daf7; }
+  .cell { background: #e6e1fa; border-color: #cbc3ef; }
+  .cell.is-given { background: #fff; border-color: #b9afe8; box-shadow: 0 2px 0 #d3ccf4; }
+  .cell.is-empty { background: transparent; }
+  .cell.path-end { background: var(--primary); color: #fff; }
+  .cell.on-path:not(.path-end) { background: #c3b5f7; }
+  .cell.is-selected { box-shadow: inset 0 0 0 3px var(--primary); background: #fff; }
+  .cell.is-bad { box-shadow: inset 0 0 0 3px var(--danger); }
+  .tier.is-active { background: #efeaff; }
+  .skeleton { background-color: #ebe7fa; }
+}
+:root[data-theme="light"] {
+  .grid-4 > .card:nth-child(4n + 1)::after { background: #f2700f; }
+  .grid-4 > .card:nth-child(4n + 2)::after { background: #c0369f; }
+  .grid-4 > .card:nth-child(4n + 3)::after { background: #0f9d63; }
+  .grid-4 > .card:nth-child(4n)::after { background: #3b63e0; }
+  .board-sudoku .cell:nth-child(6n + 3) { border-right: 4px solid #6b5fa8; }
+  .board-sudoku .cell:nth-child(n + 7):nth-child(-n + 12), .board-sudoku .cell:nth-child(n + 19):nth-child(-n + 24) { border-bottom: 4px solid #6b5fa8; }
+}

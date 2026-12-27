@@ -1,0 +1,7 @@
+Inter: Copyright The Inter Project Authors (https://github.com/rsms/inter)
+Plus Jakarta Sans: Copyright The Plus Jakarta Sans Project Authors
+(https://github.com/tokotype/PlusJakartaSans)
+
+Both fonts are licensed under the SIL Open Font License, Version 1.1:
+https://openfontlicense.org
+Files were obtained from Fontsource (https://fontsource.org), Latin subset.

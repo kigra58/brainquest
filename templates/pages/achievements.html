@@ -1,0 +1,7 @@
+{% extends "layouts/base.html" %}
+{% block title %}Achievements{% endblock %}
+{% block content %}
+<h1>Achievements</h1>
+<p class="muted">{{ unlocked_count }} of {{ achievements.len() }} unlocked</p>
+<div class="grid grid-3">{% for a in achievements %}{% include "components/achievement_card.html" %}{% endfor %}</div>
+{% endblock %}

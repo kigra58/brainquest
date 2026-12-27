@@ -1,0 +1,299 @@
+BAKE:Cook in an oven
+BALL:It bounces
+BAND:A group of musicians
+BANK:Where money is kept
+BARE:Uncovered
+BARK:A dog's call
+BARN:Farm storehouse
+BASE:The bottom support
+BEAD:Small threaded ball
+BEAM:A ray of light
+BEAR:Large furry animal
+BEAT:A rhythm's pulse
+BELL:It rings
+BELT:It holds up trousers
+BEND:Curve something
+BEST:Better than all others
+BIKE:Two-wheeled ride
+BIND:Tie together
+BIRD:Feathered flyer
+BOAT:It floats and carries people
+BOLD:Brave and daring
+BOLT:A sliding door fastener
+BOND:A close tie
+BONE:Part of a skeleton
+BOOK:You read it
+BOOT:Sturdy footwear
+BORE:Drill a hole
+BORN:Brought into the world
+CAGE:Barred enclosure
+CAKE:Birthday treat
+CALL:Shout or phone
+CALM:Peaceful
+CAME:Arrived
+CAMP:Sleep under canvas
+CANE:Walking stick
+CARD:One of fifty-two
+CARE:Look after
+CART:Wheeled wagon
+CASE:A container or a lawsuit
+CASH:Notes and coins
+CAST:Actors in a play
+CAVE:Hollow in a hill
+COAL:Black fuel
+COAT:Worn in winter
+CODE:Secret system of symbols
+COIN:Metal money
+COLD:Low in temperature
+CONE:Ice cream holder
+COOK:Prepare a meal
+COOL:Slightly cold
+CORD:Thin rope
+CORE:The centre of an apple
+CORK:Bottle stopper
+CORN:Maize
+COST:The price
+DARE:A risky challenge
+DARK:Without light
+DART:Pointed throwing game piece
+DATE:A day on the calendar
+DEAD:No longer living
+DEAL:An agreement
+DEAR:Much loved, or costly
+DIME:Ten-cent coin
+DINE:Eat dinner
+DIRE:Extremely serious
+DIVE:Plunge head first
+DOVE:Bird of peace
+FALL:Drop down
+FAME:Being well known
+FARE:Price of a ride
+FARM:Where crops grow
+FAST:Very quick
+FEAR:Being afraid
+FILE:Folder of papers
+FILL:Make full
+FILM:A movie
+FIND:Discover
+FINE:A penalty payment
+FIRE:Flames
+FIRM:Solid, not soft
+FIST:Closed hand
+FIVE:Number after four
+FOLD:Bend paper over
+FOOD:What we eat
+FOOL:A silly person
+FOOT:It goes in a shoe
+FORD:Shallow river crossing
+FORE:Golfer's warning shout
+FORK:Pronged utensil
+FORM:A shape to fill in
+FORT:Strong defended place
+GAME:Something you play
+GATE:Door in a fence
+GAVE:Handed over
+GOAL:Aim in football
+GOAT:Horned climber
+GOLD:Precious yellow metal
+GONE:No longer here
+HALL:Entrance passage
+HAND:It has five fingers
+HARD:Difficult
+HARE:Fast long-eared runner
+HARM:Damage
+HATE:Strong dislike
+HAVE:Possess
+HEAD:It wears a hat
+HEAL:Become well
+HEAR:Notice a sound
+HEAT:Warmth
+HELD:Kept in the hands
+HERD:A group of cattle
+HIDE:Keep out of sight
+HIKE:A long walk
+HIRE:Employ
+HIVE:Home of bees
+HOLD:Grip
+HOLE:A gap or pit
+HOME:Where you live
+HOOD:Head covering on a jacket
+HOOK:Curved catcher
+HOPE:Wish for the best
+HOSE:Garden water tube
+HOST:Party giver
+LAKE:Inland water
+LAME:Weak, like a poor excuse
+LAMP:It gives light
+LAND:Solid ground
+LANE:Narrow road
+LARD:Cooking fat
+LARK:Early morning songbird
+LAST:Final
+LATE:Not on time
+LEAD:Go first
+LEAF:It grows on a twig
+LEAN:Tilt to one side
+LEND:Give for a while
+LIKE:Enjoy
+LIME:Green citrus
+LINE:A long thin mark
+LIVE:Be alive
+LOAD:A heavy burden
+LOAF:Bread shape
+LOAN:Borrowed money
+LOCK:A key opens it
+LOFT:Room under the roof
+LONE:Single and alone
+LOOK:Use your eyes
+LOVE:Deep affection
+MADE:Created
+MAIL:Letters and parcels
+MAIN:Most important
+MAKE:Create
+MALE:Masculine
+MALL:Shopping centre
+MARE:Female horse
+MARK:A spot or grade
+MAST:Pole for a sail
+MATE:A friend
+MAZE:Twisting puzzle of paths
+MEAL:Breakfast or supper
+MEAN:Unkind
+MEAT:Butcher's goods
+MILD:Gentle
+MILE:About 1.6 kilometres
+MILK:White drink
+MILL:Grinds flour
+MIND:Where thoughts live
+MINE:Belongs to me
+MOLD:Shape for jelly
+MOOD:How you feel
+MOON:It orbits the Earth
+MORE:A greater amount
+NAIL:Hammered fastener
+NAME:What you are called
+PACE:Walking speed
+PAGE:One side of a leaf in a book
+PAIL:Bucket
+PAIN:An ache
+PAIR:Set of two
+PALE:Light in colour
+PALM:Inside of the hand
+PARK:Public green space
+PART:A piece
+PAST:Time gone by
+PATH:A walking track
+PINE:Evergreen tree
+POLE:Long rod
+POOL:Swimming spot
+POOR:Having little money
+PORE:Tiny skin opening
+PORT:Harbour
+POSE:Hold a position
+POST:Upright stake
+RACE:Contest of speed
+RAGE:Great anger
+RAIL:Train track
+RAIN:Water from clouds
+RAKE:Leaf gathering tool
+RATE:Speed or price per unit
+READ:Enjoy a book
+REAL:Not fake
+REAR:The back
+RICE:Grain grown in paddies
+RIDE:Travel on horseback
+RING:Band on a finger
+RIPE:Ready to eat
+RISE:Go up
+ROAD:Cars drive on it
+ROAM:Wander
+ROAR:A lion's call
+ROLE:Part in a play
+ROLL:Small round bread
+ROOF:Top of a house
+ROOM:Space with walls
+ROOT:Part of a plant underground
+ROPE:Thick twine
+ROSE:Thorny flower
+SAFE:Free from danger
+SAIL:Catches the wind
+SALE:Time of discounts
+SALT:Seasoning from the sea
+SAME:Identical
+SAND:Found on a beach
+SAVE:Rescue
+SEAL:Flippered swimmer
+SEAM:Stitched join
+SEAT:Something to sit on
+SELL:Trade for money
+SEND:Dispatch
+SILK:Smooth thread from a worm
+SING:Make music with your voice
+SITE:A location
+SOAK:Drench
+SOAP:Used for washing
+SOFT:Not hard
+SOIL:Garden earth
+SOLD:No longer for sale
+SOLE:Bottom of a shoe
+SONG:Words set to music
+SORE:Painful
+SORT:Put in order
+TAIL:A dog wags it
+TAKE:Grab
+TALE:A story
+TALK:Speak
+TALL:Of great height
+TAME:Not wild
+TANK:Fish container
+TAPE:Sticky strip
+TART:Fruit pastry
+TEAL:Blue-green colour
+TEAM:A side in sport
+TEAR:It falls when you cry
+TELL:Inform
+TEND:Care for a garden
+TENT:Canvas shelter
+TEST:An exam
+TIDE:The sea's rise and fall
+TILE:Flat piece on a floor
+TIME:What clocks measure
+TIRE:Grow weary
+TOAD:Warty cousin of the frog
+TOLD:Informed
+TOLL:Road charge
+TONE:Quality of sound
+TOOK:Grabbed
+TOOL:Hammer or saw
+TORE:Ripped
+TORN:Ripped apart
+TOUR:A trip around the sights
+WADE:Walk through water
+WAGE:Pay for work
+WAIT:Stay until something happens
+WAKE:Stop sleeping
+WALK:Go on foot
+WALL:Brick barrier
+WAND:A magician's stick
+WANT:Desire
+WARD:Hospital room
+WARE:Goods for sale
+WARM:Fairly hot
+WARN:Caution someone
+WART:Small skin bump
+WAVE:Greeting with the hand
+WIDE:Broad
+WIFE:Married woman
+WILD:Untamed
+WIND:Moving air
+WINE:Drink made from grapes
+WING:A bird flaps it
+WIRE:Metal thread
+WISE:Full of good judgement
+WOOD:Timber
+WOOL:Fleece yarn
+WORD:You are reading one
+WORE:Had on
+WORK:A job
+WORM:Garden wriggler
+WORN:Used and frayed

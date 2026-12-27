@@ -1,0 +1,6 @@
+{% extends "layouts/base.html" %}
+{% block title %}All Games{% endblock %}
+{% block content %}
+<h1>All Games</h1>
+<div class="grid grid-3">{% for g in games %}{% include "components/game_card.html" %}{% endfor %}</div>
+{% endblock %}

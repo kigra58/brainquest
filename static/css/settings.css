@@ -1,0 +1,25 @@
+.settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); width: 100%; max-width: 880px; margin: 0 auto; }
+.setting { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-5); align-items: start; }
+.setting > * + * { margin-top: 0; }
+.setting-intro > * + * { margin-top: var(--space-2); }
+.setting-body { border: 0; min-width: 0; }
+.setting-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-3); }
+.setting-actions > p { margin-right: auto; }
+.identity { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.identity .grow { overflow-wrap: anywhere; }
+.avatar { display: grid; place-content: center; width: 48px; height: 48px; flex: none; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-size: var(--text-lg); font-weight: 800; text-transform: uppercase; }
+.choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.choice { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-3); border: 2px solid var(--border); border-radius: var(--radius-sm); font-size: var(--text-sm); font-weight: 600; cursor: pointer; transition: border-color var(--speed); }
+.choice input { position: absolute; opacity: 0; pointer-events: none; }
+.choice:has(input:checked) { border-color: var(--primary); background: var(--surface-2); }
+.choice:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.swatch { width: 100%; height: 44px; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+.swatch-light { background: #f4f4fb; }
+.swatch-dark { background: #12111f; }
+.swatch-auto { background: linear-gradient(120deg, #f4f4fb 50%, #12111f 50%); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+details summary { list-style: none; width: fit-content; }
+details summary::-webkit-details-marker { display: none; }
+details[open] summary { margin-bottom: var(--space-4); }
+.setting.danger-zone h2 { color: var(--danger); }
+@media (max-width: 700px) { .setting { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); } }

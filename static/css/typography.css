@@ -1,0 +1,16 @@
+body { font-family: var(--font); font-size: var(--text-md); line-height: 1.6; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+h1, h2, h3, .brand, .num, .level-ring strong, .target, .current-word, .cell, .hud strong { font-family: var(--font-display); }
+h1, h2, h3 { line-height: 1.25; font-weight: 700; letter-spacing: -.02em; }
+h1 { font-size: var(--text-xl); font-weight: 800; }
+h2 { font-size: var(--text-lg); }
+h3 { font-size: var(--text-md); }
+a { color: var(--primary); text-underline-offset: 3px; }
+.lead { font-size: var(--text-lg); color: var(--muted); max-width: 60ch; }
+.hero h1 { font-size: var(--text-display); font-weight: 800; letter-spacing: -.035em; line-height: 1.1; }
+.brand { letter-spacing: -.02em; }
+.small { font-size: var(--text-sm); }
+.muted { color: var(--muted); }
+.label { font-size: var(--text-xs); font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.num { font-size: var(--text-stat); font-weight: 800; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.num-sm, .hud strong, .table { font-variant-numeric: tabular-nums; }
+.num-sm { white-space: nowrap; }

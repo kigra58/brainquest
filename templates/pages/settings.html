@@ -1,0 +1,99 @@
+{% extends "layouts/base.html" %}
+{% block title %}Settings{% endblock %}
+{% block head %}<script src="/static/js/settings.js" defer></script>{% endblock %}
+{% block content %}
+<div class="settings">
+  <header>
+    <h1>Settings</h1>
+    <p class="muted">Manage your account, appearance and security.</p>
+  </header>
+  {% if let Some(s) = saved %}<p class="alert alert-success" role="status">{{ s }}</p>{% endif %}
+
+  <section class="card setting" aria-labelledby="account-title">
+    <div class="setting-intro">
+      <h2 id="account-title">Account</h2>
+      <p class="small muted">Your email is visible only to you.</p>
+    </div>
+    <div class="setting-body">
+      <div class="identity">
+        <span class="avatar" aria-hidden="true">{% if let Some(n) = ctx.user %}{% for c in n.chars().take(1) %}{{ c }}{% endfor %}{% endif %}</span>
+        <div class="grow">
+          <strong>{% if let Some(n) = ctx.user %}{{ n }}{% endif %}</strong>
+          <p class="small muted">{{ email }} · Joined {{ joined }}</p>
+        </div>
+        <a class="btn" href="/profile">View profile</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="card setting" aria-labelledby="theme-title">
+    <div class="setting-intro">
+      <h2 id="theme-title">Appearance</h2>
+      <p class="small muted">Saved on this device. Applies straight away.</p>
+    </div>
+    <fieldset class="setting-body choices">
+      <legend class="sr-only">Theme</legend>
+      <label class="choice"><input type="radio" name="theme" value="auto"><span class="swatch swatch-auto"></span>System</label>
+      <label class="choice"><input type="radio" name="theme" value="light"><span class="swatch swatch-light"></span>Light</label>
+      <label class="choice"><input type="radio" name="theme" value="dark" checked><span class="swatch swatch-dark"></span>Dark</label>
+    </fieldset>
+  </section>
+
+  <section class="card setting" id="timezone" aria-labelledby="timezone-title">
+    <div class="setting-intro">
+      <h2 id="timezone-title">Timezone</h2>
+      <p class="small muted">Streaks and daily challenges follow this. You can change it once every 7 days.</p>
+    </div>
+    <form class="setting-body stack" method="post" action="/settings/timezone">
+      {% if let Some(e) = self.error_for("timezone") %}<p class="alert alert-danger" role="alert">{{ e }}</p>{% endif %}
+      <input type="hidden" name="csrf" value="{{ ctx.csrf }}">
+      <label class="field">Your timezone
+        <select class="input" name="timezone"{% if locked_until.is_some() %} disabled{% endif %}>
+          {% for t in timezones %}<option value="{{ t }}"{% if *t == timezone %} selected{% endif %}>{{ t }}</option>{% endfor %}
+        </select>
+      </label>
+      <div class="setting-actions">
+        {% if let Some(d) = locked_until %}<p class="small muted">You can change it again on {{ d }}.</p>
+        {% else %}<button class="btn btn-ghost" type="button" data-detect hidden>Use this device's timezone</button>{% endif %}
+        <button class="btn btn-primary"{% if locked_until.is_some() %} disabled{% endif %}>Save timezone</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card setting" id="password" aria-labelledby="password-title">
+    <div class="setting-intro">
+      <h2 id="password-title">Password</h2>
+      <p class="small muted">Changing it signs you out on your other devices.</p>
+    </div>
+    <form class="setting-body stack" method="post" action="/auth/change-password">
+      {% if let Some(e) = self.error_for("password") %}<p class="alert alert-danger" role="alert">{{ e }}</p>{% endif %}
+      <input type="hidden" name="csrf" value="{{ ctx.csrf }}">
+      <label class="field">Current password<input class="input" type="password" name="current_password" autocomplete="current-password" required></label>
+      <label class="field">New password<input class="input" type="password" name="new_password" minlength="10" maxlength="128" autocomplete="new-password" aria-describedby="password-rule" required></label>
+      <p class="small muted" id="password-rule">At least 10 characters, with letters and a number or symbol.</p>
+      <label class="field">Repeat new password<input class="input" type="password" data-confirm autocomplete="new-password" required></label>
+      <label class="check"><input type="checkbox" data-reveal> Show passwords</label>
+      <div class="setting-actions"><button class="btn btn-primary">Change password</button></div>
+    </form>
+  </section>
+
+  <section class="card setting danger-zone" id="delete" aria-labelledby="delete-title">
+    <div class="setting-intro">
+      <h2 id="delete-title">Delete account</h2>
+      <p class="small muted">Permanently removes your account, progress and history.</p>
+    </div>
+    <div class="setting-body">
+      <details{% if self.error_for("delete").is_some() %} open{% endif %}>
+        <summary class="btn">I want to delete my account</summary>
+        <form class="stack" method="post" action="/auth/delete-account">
+          {% if let Some(e) = self.error_for("delete") %}<p class="alert alert-danger" role="alert">{{ e }}</p>{% endif %}
+          <input type="hidden" name="csrf" value="{{ ctx.csrf }}">
+          <label class="field">Confirm with your password<input class="input" type="password" name="password" autocomplete="current-password" required></label>
+          <label class="check"><input type="checkbox" required> I understand this cannot be undone</label>
+          <div class="setting-actions"><button class="btn btn-danger">Delete my account</button></div>
+        </form>
+      </details>
+    </div>
+  </section>
+</div>
+{% endblock %}

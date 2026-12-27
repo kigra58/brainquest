@@ -1,0 +1,5 @@
+.symbol-1 { color: var(--accent); }
+.symbol-2 { color: var(--primary); }
+.link { position: absolute; z-index: 1; display: grid; place-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); font-size: var(--text-xs); color: var(--text); pointer-events: none; }
+.link-right { right: -11px; top: calc(50% - 9px); }
+.link-below { bottom: -11px; left: calc(50% - 9px); }

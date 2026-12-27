@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offline Play · BrainQuest</title>
+  <link rel="icon" href="/static/icons/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <link rel="stylesheet" href="/static/css/multiplayer.css">
+  <script src="/static/js/boot.js"></script>
+  <script src="/static/js/mp/rules.js" defer></script>
+  <script src="/static/js/mp/chessboard.js" defer></script>
+  <script src="/static/js/mp/boardfx.js" defer></script>
+  <script src="/static/js/mp/boards.js" defer></script>
+  <script src="/static/js/mp/offline.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <div class="row between wrap">
+      <a class="brand" href="/"><img src="/static/icons/logo.svg" alt="" width="32" height="32"> BrainQuest</a>
+      <div class="row"><span class="badge" id="network">Online</span><a class="btn" href="/play">Play online</a></div>
+    </div>
+    <div class="row wrap">
+      <a class="btn back-btn" href="/" id="back" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+      <h1>Offline play: <span id="title">Chess</span></h1>
+    </div>
+    <section class="card stack">
+      <div class="row center wrap setup-row">
+        <label class="field">Game<select class="input" id="game"><option value="chess">Chess</option><option value="ludo">Ludo</option><option value="checkers">Checkers</option><option value="reversi">Reversi</option><option value="dots">Dots and Boxes</option><option value="gomoku">Gomoku</option><option value="four">Four in a Row</option><option value="tictactoe">Tic-Tac-Toe</option></select></label>
+        <label class="field">Opponent<select class="input" id="mode"><option value="computer">Computer</option><option value="local">Same device</option></select></label>
+        <label class="field" id="seats-field" hidden>Players<select class="input" id="seats"><option>2</option><option>3</option><option>4</option></select></label>
+        <button class="btn btn-primary" type="button" id="reset">Reset</button>
+      </div>
+      <p class="status center" id="status" role="status"></p>
+      <div class="mp-board" id="board"></div>
+    </section>
+    <p class="small muted center">This page works without a connection once you have opened it. Games are saved on this device.</p>
+  </main>
+</body>
+</html>

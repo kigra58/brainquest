@@ -1,0 +1,8 @@
+/* Colour fields, shared with Quiltwork patches. Dark text stays readable on all of them. */
+.cell[class*="region-"], .shape i[class*="region-"] { color: #1d1b33; }
+.region-0 { background: #f4b8c1 !important; } .region-1 { background: #b9d8f5 !important; }
+.region-2 { background: #c5e8b7 !important; } .region-3 { background: #fbe39a !important; }
+.region-4 { background: #d9c6f2 !important; } .region-5 { background: #fdcba4 !important; }
+.region-6 { background: #aee5df !important; } .region-7 { background: #d8d8d8 !important; }
+.region-8 { background: #e6c9a8 !important; } .region-9 { background: #f2c2ea !important; }
+.cell[class*="region-"].is-bad { color: #9c1c33; }

@@ -1,0 +1,16 @@
+<header class="topbar">
+  <button class="btn btn-ghost menu-btn" type="button" data-menu aria-controls="sidebar" aria-expanded="false">Menu</button>
+  <div class="topbar-actions">
+    <button class="btn btn-ghost" type="button" data-theme-toggle>Theme: dark</button>
+    {% if let Some(name) = ctx.user %}
+    <a class="badge" href="/profile">{{ name }}</a>
+    <form method="post" action="/auth/logout">
+      <input type="hidden" name="csrf" value="{{ ctx.csrf }}">
+      <button class="btn btn-ghost">Log out</button>
+    </form>
+    {% else %}
+    <a class="btn btn-ghost" href="/login">Log in</a>
+    <a class="btn btn-primary" href="/register">Sign up</a>
+    {% endif %}
+  </div>
+</header>

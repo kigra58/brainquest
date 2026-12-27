@@ -1,0 +1,42 @@
+{% extends "layouts/base.html" %}
+{% block title %}Progress{% endblock %}
+{% block content %}
+<h1>Progress</h1>
+{% include "components/level_badge.html" %}
+<section class="card history-card">
+  <h2>Activity history</h2>
+  {% include "components/heatmap.html" %}
+</section>
+<div class="grid grid-4">
+  <div class="card tally"><p><strong class="num">{{ total_games }}</strong> games</p><span class="muted">last 12 weeks</span></div>
+  <div class="card tally"><p><strong class="num">{{ active_days }}</strong> days</p><span class="muted">out of {{ shown_days }}</span></div>
+  <div class="card tally"><p><strong class="num">{{ rate }}</strong> %</p><span class="muted">days played</span></div>
+  <div class="card tally"><p><strong class="num">{{ overview.current_streak }}</strong> days</p><span class="muted">current streak</span></div>
+</div>
+<div class="grid grid-2">
+  <section class="card trend">
+    <p><strong class="num">{{ month_games }}</strong> games</p>
+    <p class="muted">in the last 30 days · {{ month_xp }} XP ({{ week_games }} games, {{ week_xp }} XP this week)</p>
+    <svg viewBox="0 0 300 90" preserveAspectRatio="none" role="img" aria-label="Games per week for 12 weeks">
+      <path class="trend-area" d="{{ trend_area }}"/><path class="trend-line" d="{{ trend_line }}"/>
+    </svg>
+  </section>
+  <section class="card">
+    <p><strong class="best-day">{{ best_day }}</strong></p>
+    <p class="muted">most frequent day</p>
+    <div class="chart">
+      {% for d in weekdays %}<div class="bar" title="{{ d.full }}: {{ d.games }} games"><div class="bar-track"><span style="height: {{ d.percent }}%"></span></div><span class="small muted">{{ d.label }}</span></div>{% endfor %}
+    </div>
+  </section>
+</div>
+<section class="card">
+  <h2>Streak milestones</h2>
+  <div class="row wrap">{% for m in milestones %}<span class="badge{% if m.1 %} badge-success{% endif %}">{% if m.1 %}✓ {% endif %}{{ m.0 }} days</span>{% endfor %}</div>
+</section>
+<section class="card">
+  <h2>By game</h2>
+  <ul class="list">
+    {% for g in games %}<li><span class="grow"><a href="/games/{{ g.slug }}">{{ g.name }}</a> <span class="muted small">{{ g.difficulty_name }} · {{ g.completed }} solved · {{ g.next_goal }}</span></span></li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

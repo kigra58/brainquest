@@ -1,0 +1,17 @@
+{% extends "layouts/auth.html" %}
+{% block title %}Sign up{% endblock %}
+{% block head %}<script src="/static/js/auth.js" defer></script>{% endblock %}
+{% block form %}
+<form class="card stack" method="post" action="/auth/register">
+  <h1>Start your quest</h1>
+  {% if let Some(e) = error %}<p class="alert alert-danger" role="alert">{{ e }}</p>{% endif %}
+  <input type="hidden" name="csrf" value="{{ ctx.csrf }}">
+  <input type="hidden" name="timezone" value="" data-timezone>
+  <label class="field">Display name (shown on leaderboards)<input class="input" name="username" value="{{ username }}" minlength="3" maxlength="24" pattern="[A-Za-z0-9_\-]+" required></label>
+  <label class="field">Email<input class="input" type="email" name="email" value="{{ email }}" autocomplete="email" required></label>
+  <label class="field">Password<input class="input" type="password" name="password" minlength="10" maxlength="128" autocomplete="new-password" required></label>
+  <p class="small muted">At least 10 characters, with letters and a number or symbol.</p>
+  <button class="btn btn-primary">Create account</button>
+  <p class="small"><a href="/login">I already have an account</a></p>
+</form>
+{% endblock %}

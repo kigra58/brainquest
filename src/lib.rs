@@ -1,0 +1,12 @@
+pub mod app;
+pub mod config;
+pub mod database;
+pub mod errors;
+pub mod games;
+pub mod middleware;
+pub mod models;
+pub mod multiplayer;
+pub mod repositories;
+pub mod routes;
+pub mod services;
+pub mod utils;

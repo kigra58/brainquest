@@ -1,0 +1,7 @@
+<div class="calendar">
+  <div class="calendar-days" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+  <div class="heatmap" role="img" aria-label="Games played per day over the last 12 weeks">
+    {% for d in heatmap %}<span class="heat heat-{{ d.level }}" title="{{ d.date }}: {{ d.games }} games"></span>{% endfor %}
+  </div>
+</div>
+<p class="legend small muted">Less <span class="heat"></span><span class="heat heat-1"></span><span class="heat heat-2"></span><span class="heat heat-3"></span><span class="heat heat-4"></span> More</p>

@@ -1,0 +1,15 @@
+{% extends "layouts/auth.html" %}
+{% block title %}Log in{% endblock %}
+{% block form %}
+<form class="card stack" method="post" action="/auth/login">
+  <h1>Welcome back</h1>
+  {% if let Some(n) = notice %}<p class="alert alert-success" role="status">{{ n }}</p>{% endif %}
+  {% if let Some(e) = error %}<p class="alert alert-danger" role="alert">{{ e }}</p>{% endif %}
+  <input type="hidden" name="csrf" value="{{ ctx.csrf }}">
+  <label class="field">Email<input class="input" type="email" name="email" value="{{ email }}" autocomplete="email" required></label>
+  <label class="field">Password<input class="input" type="password" name="password" autocomplete="current-password" required></label>
+  <label class="check"><input type="checkbox" name="remember" value="1" checked> Keep me signed in</label>
+  <button class="btn btn-primary">Log in</button>
+  <p class="small"><a href="/forgot-password">Forgot your password?</a> · <a href="/register">Create an account</a></p>
+</form>
+{% endblock %}

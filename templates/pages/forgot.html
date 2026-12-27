@@ -1,0 +1,11 @@
+{% extends "layouts/auth.html" %}
+{% block title %}Reset password{% endblock %}
+{% block form %}
+<form class="card stack" method="post" action="/auth/forgot">
+  <h1>Reset password</h1>
+  {% if sent %}<p class="alert alert-success" role="status">If that address has an account, a reset link has been issued. It works for one hour.</p>{% endif %}
+  <input type="hidden" name="csrf" value="{{ ctx.csrf }}">
+  <label class="field">Email<input class="input" type="email" name="email" required></label>
+  <button class="btn btn-primary">Send reset link</button>
+</form>
+{% endblock %}

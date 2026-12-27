@@ -1,0 +1,9 @@
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+img { display: block; max-width: 100%; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .5; }
+[hidden] { display: none !important; }
+ul, ol { list-style-position: inside; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

@@ -1,0 +1,17 @@
+{% extends "layouts/base.html" %}
+{% block title %}Leaderboard{% endblock %}
+{% block content %}
+<h1>Leaderboard</h1>
+<nav class="tiers" aria-label="Period">
+  {% for p in periods %}<a class="tier{% if p.0 == period %} is-active{% endif %}" href="/leaderboard?period={{ p.0 }}">{{ p.1 }}</a>{% endfor %}
+</nav>
+<section class="card">
+  {% if entries.is_empty() %}<p class="empty">No XP earned in this period yet. Be the first.</p>{% else %}
+  <table class="table">
+    <thead><tr><th>Rank</th><th>Player</th><th>XP</th></tr></thead>
+    <tbody>{% for e in entries %}<tr{% if e.you %} class="is-you"{% endif %}><td>{{ e.rank }}</td><td>{{ e.name }}{% if e.you %} (you){% endif %}</td><td>{{ e.xp }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+  <p class="small muted">Periods use UTC. Only display names are shown.</p>
+</section>
+{% endblock %}

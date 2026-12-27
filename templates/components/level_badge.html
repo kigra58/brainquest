@@ -1,0 +1,9 @@
+<div class="card level">
+  <div class="level-ring" style="--p: {{ overview.level.percent }}"><span class="small">Level</span><strong>{{ overview.level.level }}</strong></div>
+  <div class="grow">
+    <div class="row between wrap"><strong>{{ overview.level.total_xp }} XP</strong><span class="small muted">{{ overview.level.to_next }} XP to level {{ overview.level.level + 1 }}</span></div>
+    <div class="progress progress-lg" role="progressbar" aria-valuenow="{{ overview.level.percent }}" aria-valuemin="0" aria-valuemax="100">
+      <span style="width: {{ overview.level.percent }}%"></span>
+    </div>
+  </div>
+</div>

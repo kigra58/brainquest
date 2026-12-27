@@ -1,0 +1,45 @@
+/* Atmosphere, per-game colour and hover movement. */
+body { background-image: radial-gradient(60rem 40rem at 100% -10%, color-mix(in srgb, var(--primary) 13%, transparent), transparent 70%), radial-gradient(45rem 35rem at 0% 110%, color-mix(in srgb, var(--secondary) 12%, transparent), transparent 70%); background-attachment: fixed; }
+.btn { position: relative; overflow: hidden; }
+.btn-primary { box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 35%, transparent); }
+.btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 22px color-mix(in srgb, var(--primary) 45%, transparent); }
+.ripple { position: absolute; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: currentColor; opacity: .3; pointer-events: none; animation: ripple 600ms ease-out forwards; }
+@keyframes ripple { to { transform: scale(18); opacity: 0; } }
+.confetti { position: fixed; top: 45%; left: 50%; width: 8px; height: 13px; border-radius: 2px; pointer-events: none; }
+
+.nav-link .nav-icon { transition: transform 260ms cubic-bezier(.3, 1.8, .5, 1); }
+.nav-link:hover .nav-icon { transform: scale(1.2) rotate(-6deg); }
+
+.game-card { --tint: var(--primary); position: relative; overflow: hidden; transition: transform 260ms ease, box-shadow 260ms ease, border-color 260ms ease; }
+.game-card::before { content: ""; position: absolute; inset: 0; margin: 0; pointer-events: none; opacity: 0; transition: opacity 260ms ease; background: radial-gradient(220px circle at var(--x, 50%) var(--y, 0), color-mix(in srgb, var(--tint) 18%, transparent), transparent 70%); }
+.game-card:hover { transform: translateY(-6px); border-color: color-mix(in srgb, var(--tint) 55%, var(--border)); box-shadow: 0 18px 40px color-mix(in srgb, var(--tint) 22%, transparent); }
+.game-card:hover::before { opacity: 1; }
+.game-card .game-icon { transition: transform 360ms cubic-bezier(.3, 1.8, .5, 1); }
+.game-card:hover .game-icon { transform: rotate(-8deg) scale(1.14); }
+.game-card .progress span { background: var(--tint); }
+.game-card .difficulty { color: var(--tint); }
+.game-crown-grid { --tint: #8a4fc9; } .game-sol-luna { --tint: #d9781a; } .game-common-thread { --tint: #0f8b8d; }
+.game-word-rungs { --tint: #2f7a46; } .game-trailline { --tint: #2668b8; } .game-sixfold { --tint: #b83b5e; }
+.game-quiltwork { --tint: #9a6324; } .game-letter-trail { --tint: #6a6ecb; } .game-sumbreak { --tint: #c04a2b; }
+
+.hero { position: relative; overflow: hidden; color: #fff; border: 0; padding: var(--space-8) var(--space-6); background: linear-gradient(120deg, #3d34ae, #6b3fb8, #0f7c80, #3d34ae); background-size: 300% 300%; animation: drift 14s ease infinite; }
+.hero .lead { color: rgb(255 255 255 / .88); }
+.hero .btn { color: #fff; border-color: rgb(255 255 255 / .4); }
+.hero .btn:hover:not(:disabled) { background: rgb(255 255 255 / .16); }
+.hero .btn-primary, .hero .btn-primary:hover:not(:disabled) { background: #fff; border-color: #fff; color: #2c2580; }
+@keyframes drift { 50% { background-position: 100% 50%; } }
+.floaters { position: absolute; inset: 0 0 0 auto; width: 38%; margin: 0 !important; pointer-events: none; }
+.floaters img { position: absolute; width: 64px; border-radius: 16px; box-shadow: 0 14px 30px rgb(0 0 0 / .3); animation: float 6s ease-in-out infinite; }
+.floaters img:nth-child(1) { left: 8%; top: 14%; }
+.floaters img:nth-child(2) { left: 54%; top: 8%; width: 52px; animation-delay: -1.5s; }
+.floaters img:nth-child(3) { left: 30%; top: 46%; width: 80px; animation-delay: -3s; }
+.floaters img:nth-child(4) { left: 70%; top: 52%; animation-delay: -4.2s; }
+@keyframes float { 50% { transform: translateY(-16px) rotate(8deg); } }
+@media (max-width: 800px) { .floaters { display: none; } }
+
+.level-ring { animation: glow 3s ease-in-out infinite; }
+@keyframes glow { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--primary) 14%, transparent); } }
+.progress span { position: relative; overflow: hidden; }
+.progress-lg span::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .55), transparent 70%); animation: sheen 2.6s ease-in-out infinite; }
+@keyframes sheen { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.burst { display: none; }

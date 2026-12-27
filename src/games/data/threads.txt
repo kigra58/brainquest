@@ -1,0 +1,37 @@
+0|fruit;fruits|Quince,Fig,Papaya,Mango,Banana|Each one is a fruit.
+0|colors;colour;color;colours|Teal,Maroon,Indigo,Green,Red|Each one is a colour.
+0|farm animals;livestock|Goose,Goat,Sheep,Pig,Cow|Animals commonly kept on a farm.
+0|musical instruments;instrument|Oboe,Cello,Trumpet,Drum,Piano|All are played to make music.
+0|planets;planet|Neptune,Venus,Saturn,Mars,Earth|Planets of our solar system.
+1|trees;tree|Alder,Willow,Cedar,Maple,Oak|Each is a kind of tree.
+1|board games;board game|Go,Draughts,Backgammon,Ludo,Chess|Games played on a board.
+1|birds;bird|Kite,Crane,Swift,Robin,Eagle|Each is a bird, some with a second meaning.
+1|fabrics;fabric;textiles;cloth|Felt,Twill,Linen,Denim,Silk|Materials used to make clothes.
+1|dances;dance|Jive,Waltz,Samba,Tango,Ballet|Each is a style of dance.
+1|spices;spice|Mace,Clove,Cumin,Nutmeg,Cinnamon|Spices from the kitchen shelf.
+1|shapes;shape;polygons|Rhombus,Kite,Hexagon,Triangle,Square|Flat geometric shapes.
+2|things with keys;has keys|Island chain,Map,Lock,Keyboard,Piano|Florida Keys, a map key and keys to press or turn.
+2|things with rings;has rings|Onion,Boxing,Tree trunk,Saturn,Telephone|Each has a ring or rings.
+2|gemstones;gem;precious stones;jewels|Jet,Garnet,Topaz,Opal,Ruby|Stones used in jewellery.
+2|rivers;river|Po,Severn,Volga,Danube,Nile|Each is a major river.
+2|card games;card game|Whist,Cribbage,Rummy,Bridge,Poker|Games played with a deck.
+2|things that are cold;cold|Penguin feet,Cellar,Glacier,Freezer,Ice|All are famously chilly.
+2|units of time;time;time units|Fortnight,Decade,Second,Minute,Century|Each measures a span of time.
+2|boats;boat;ships;vessels|Junk,Skiff,Dinghy,Canoe,Yacht|Kinds of watercraft.
+3|words before ball;ball|Medicine,Odd,Snow,Basket,Foot|Each forms a phrase with ball.
+3|words before light;light|Lime,Gas,Spot,Moon,Sun|Limelight, gaslight, spotlight, moonlight, sunlight.
+3|words before house;house|Ware,Green,Light,Tree,Dog|Warehouse, greenhouse, lighthouse, treehouse, doghouse.
+3|words before fish;fish|Cat,Sword,Jelly,Star,Gold|Catfish, swordfish, jellyfish, starfish, goldfish.
+3|words before berry;berry|Goose,Logan,Cran,Blue,Straw|Each completes a berry.
+3|words before book;book|Pass,Scrap,Cook,Note,Text|Passbook, scrapbook, cookbook, notebook, textbook.
+3|words before fly;fly|Shoo,Horse,Fire,Dragon,Butter|Each forms a word ending in fly.
+3|words before man;man|Sand,Chair,Post,Snow,Fire|Sandman, chairman, postman, snowman, fireman.
+3|words before board;board|Spring,Clip,Card,Surf,Key|Springboard, clipboard, cardboard, surfboard, keyboard.
+3|words before room;room|Ball,Store,Mush,Class,Bed|Ballroom, storeroom, mushroom, classroom, bedroom.
+3|words before stone;stone|Grind,Cobble,Mile,Key,Lime|Grindstone, cobblestone, milestone, keystone, limestone.
+4|palindromes;palindrome;words same backwards|Rotor,Civic,Kayak,Radar,Level|Each reads the same both ways.
+4|hidden animals;contain animals;words containing animals|Scowl,Pigment,Category,Bearing,Cowardice|Owl, pig, cat, bear and cow hide inside.
+4|anagrams of stop;anagram|Opts,Post,Tops,Spot,Pots|All use the letters S, T, O and P.
+4|silent first letter;words with silent letters;silent letters|Gnome,Psalm,Wrist,Knee,Knight|The first letter is silent.
+4|hidden numbers;contain numbers;words containing numbers|Freight,Stone,Canine,Often,Money|Eight, one, nine, ten and one are hidden inside.
+4|collective nouns for birds;bird groups;groups of birds|Parliament,Murder,Gaggle,Charm,Flock|Owls, crows, geese, finches and more.

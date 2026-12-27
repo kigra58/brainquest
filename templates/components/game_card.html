@@ -1,0 +1,21 @@
+<article class="card game-card game-{{ g.slug }}">
+  <img class="game-icon" src="/static/icons/{{ g.slug }}.svg" alt="" width="56" height="56">
+  <div class="row between">
+    <h3>{{ g.name }}</h3>
+    <span class="badge">{{ g.skill }}</span>
+  </div>
+  <p class="muted">{{ g.description }}</p>
+  <div class="row between small">
+    <span class="difficulty">{{ g.difficulty_name }}</span>
+    <span class="muted">{{ g.completed }} solved</span>
+  </div>
+  <div class="progress" role="progressbar" aria-valuenow="{{ g.next_percent }}" aria-valuemin="0" aria-valuemax="100">
+    <span style="width: {{ g.next_percent }}%"></span>
+  </div>
+  <p class="small muted">{{ g.next_goal }}</p>
+  {% if g.locked %}
+  <a class="btn btn-ghost" href="/register">{% include "components/lock_icon.html" %}Sign up to play</a>
+  {% else %}
+  <a class="btn btn-primary" href="/games/{{ g.slug }}">Play {{ g.name }}</a>
+  {% endif %}
+</article>

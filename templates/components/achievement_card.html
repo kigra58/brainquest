@@ -1,0 +1,9 @@
+<article class="card achievement{% if a.unlocked_at.is_some() %} is-unlocked{% endif %}">
+  {% include "components/medal.html" %}
+  <div class="grow">
+    <div class="row between wrap"><h3>{{ a.name }}</h3><span class="badge">+{{ a.xp_reward }} XP</span></div>
+    <p class="muted small">{{ a.description }}</p>
+    <div class="progress"><span style="width: {{ a.percent }}%"></span></div>
+    <p class="small state">{% if a.unlocked_at.is_some() %}Unlocked{% else %}{{ a.value }} / {{ a.threshold }}{% endif %}</p>
+  </div>
+</article>

@@ -1,0 +1,25 @@
+{% extends "layouts/base.html" %}
+{% block title %}Daily Challenge{% endblock %}
+{% block content %}
+<h1>Daily Challenge</h1>
+<section class="card daily">
+  <span class="label">{{ challenge.date }} · expires in {{ expires_in }}</span>
+  <h2>{{ challenge.name }}</h2>
+  <p>{{ challenge.difficulty_name() }} · puzzle #{{ challenge.number }} · +{{ challenge.bonus_xp }} bonus XP</p>
+  {% if challenge.completed %}<p class="alert alert-success">Completed and rewarded.</p>
+  {% else %}<a class="btn btn-primary" href="/games/{{ challenge.slug }}?daily=1">Play today's challenge</a>{% endif %}
+</section>
+<section class="card">
+  <h2>Weekly collection: {{ week_done }} / 5</h2>
+  <p class="muted">Finish five daily challenges in one week for 75 bonus XP.</p>
+  <div class="week">
+    {% for d in week %}<div class="day{% if d.done %} is-done{% endif %}{% if d.is_today %} is-today{% endif %}"><span>{{ d.label }}</span><strong>{% if d.done %}✓{% else %}·{% endif %}</strong></div>{% endfor %}
+  </div>
+</section>
+<section class="card">
+  <h2>History</h2>
+  <ul class="list">
+    {% for c in history %}<li><span>{{ c.date }} · {{ c.name }} <span class="muted small">{{ c.difficulty_name() }}</span></span><span class="badge">{% if c.completed %}Completed{% else %}Open or missed{% endif %}</span></li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

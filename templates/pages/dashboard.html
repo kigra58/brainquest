@@ -1,0 +1,73 @@
+{% extends "layouts/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block head %}<script src="/static/js/dashboard.js" defer></script>{% endblock %}
+{% block content %}
+<header class="greeting">
+  <h1>Welcome back{% if let Some(n) = ctx.user %}, <em>{{ n }}</em>{% endif %}</h1>
+  <p class="muted">{% if overview.done_today %}Today is done. Keep the momentum going.{% else %}One puzzle keeps your streak alive.{% endif %}</p>
+</header>
+<div class="focus">
+  <section class="card xp-card">
+    <h2>XP progress</h2>
+    <div class="level-ring ring-xl" style="--p: {{ overview.level.percent }}"><span class="small muted">Level</span><strong>{{ overview.level.level }}</strong></div>
+    <p><strong>Level {{ overview.level.level }}</strong> · <em>{{ overview.level.total_xp }} XP</em></p>
+    <p class="small muted">{{ overview.level.to_next }} XP to level {{ overview.level.level + 1 }}</p>
+  </section>
+  <section class="card">
+    <h2>12-week activity</h2>
+    <p class="streak-line"><span class="flame" aria-hidden="true">🔥</span><em>{{ overview.current_streak }}</em> day streak</p>
+    {% include "components/heatmap.html" %}
+  </section>
+  <section class="card next-up">
+    <h2>Next up</h2>
+    <div class="orbit game-{{ challenge.slug }}"><img src="/static/icons/{{ challenge.slug }}.svg" alt="" width="96" height="96"></div>
+    <p class="label">Daily challenge</p>
+    <h3>{{ challenge.name }} · {{ challenge.difficulty_name() }}</h3>
+    <p class="small muted">Worth +{{ challenge.bonus_xp }} bonus XP.</p>
+    {% if challenge.completed %}<p class="alert alert-success">Completed. Come back tomorrow.</p>
+    {% else %}<a class="btn btn-primary btn-wide" href="/games/{{ challenge.slug }}?daily=1">Start →</a>{% endif %}
+    <a href="/daily-challenge" class="small">Weekly collection and history</a>
+  </section>
+</div>
+<div class="grid grid-4">
+  {% include "components/streak_card.html" %}
+  {% include "components/progress_card.html" %}
+</div>
+<section class="card">
+  <h2>This week</h2>
+  <div class="chart">
+    {% for d in week %}
+    <div class="bar" title="{{ d.date }}: {{ d.games }} games, {{ d.xp }} XP">
+      <span class="small">{{ d.games }}</span>
+      <div class="bar-track"><span style="height: {{ d.percent }}%"></span></div>
+      <span class="small muted">{{ d.weekday }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% if !unfinished.is_empty() %}
+<section class="card">
+  <h2>Continue where you left off</h2>
+  <ul class="list">
+    {% for u in unfinished %}
+    <li><span>{{ u.name }} · {{ u.difficulty_name }} #{{ u.number }}</span><a class="btn btn-ghost" href="/games/{{ u.slug }}?difficulty={{ u.difficulty }}&number={{ u.number }}">Resume</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+<h2>Recommended for you</h2>
+<div class="grid grid-3">{% for g in games %}{% include "components/game_card.html" %}{% endfor %}</div>
+<div class="grid grid-2">
+  <section class="card">
+    <h2>Recent games</h2>
+    {% if history.is_empty() %}<p class="empty">No finished puzzles yet. <a href="/games">Pick your first one.</a></p>{% endif %}
+    <ul class="list">
+      {% for h in history %}<li><span><a href="/games/{{ h.slug }}">{{ h.name }}</a> <span class="muted small">{{ h.difficulty }} · {{ h.date }}</span></span><span class="num-sm">{{ h.score }} · {{ h.time }}</span></li>{% endfor %}
+    </ul>
+  </section>
+  <section class="stack">
+    <div class="row between"><h2>Achievements</h2><a href="/achievements">{{ unlocked_count }} of {{ achievement_total }} unlocked</a></div>
+    {% for a in achievements %}{% include "components/achievement_card.html" %}{% endfor %}
+  </section>
+</div>
+{% endblock %}
