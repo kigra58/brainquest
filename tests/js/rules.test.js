@@ -1,6 +1,6 @@
-// Run with: node static/js/mp/rules.test.js
+// Run with: node tests/js/rules.test.js
 const assert = require("assert");
-const rules = require("./rules.js");
+const rules = require("../../static/js/mp/rules.js");
 const { moves, play } = rules._chess;
 const perft = (s, d) => (d === 0 ? 1 : moves(s).reduce((n, m) => n + perft(play(s, m), d - 1), 0));
 

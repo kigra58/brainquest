@@ -3,7 +3,7 @@ window.BQSocket = (onOpen, onMessage) => {
   const badge = document.querySelector("[data-network]");
   const toggle = document.querySelector("[data-hidden]");
   const hidden = () => { try { return localStorage.getItem("bq-hidden") === "1"; } catch { return false; } };
-  let socket, delay = 1000, closed = false;
+  let socket, retry, delay = 1000, closed = false;
   const show = (online) => {
     if (!badge) return;
     badge.textContent = online ? (hidden() ? "Appearing offline" : "Online") : "Offline · reconnecting";
@@ -21,10 +21,10 @@ window.BQSocket = (onOpen, onMessage) => {
       show(true);
       onOpen();
     });
-    socket.addEventListener("message", (e) => onMessage(JSON.parse(e.data)));
+    socket.addEventListener("message", (e) => { if (!closed) onMessage(JSON.parse(e.data)); });
     socket.addEventListener("close", () => {
       show(false);
-      if (!closed) setTimeout(connect, (delay = Math.min(delay * 2, 15000)));
+      if (!closed) retry = setTimeout(connect, (delay = Math.min(delay * 2, 15000)));
     });
   };
   if (toggle) {
@@ -35,7 +35,12 @@ window.BQSocket = (onOpen, onMessage) => {
       show(true);
     });
   }
-  window.addEventListener("beforeunload", () => { closed = true; });
+  window.addEventListener("beforeunload", () => { closed = true; }, { signal: BQ.signal });
+  BQ.onLeave(() => {
+    closed = true;
+    clearTimeout(retry);
+    socket?.close();
+  });
   connect();
   return send;
 };
@@ -93,7 +98,7 @@ window.BQChat = (send, matchId) => {
     return button;
   }));
   toggle.addEventListener("click", () => open(picker.hidden));
-  document.addEventListener("click", (e) => { if (!picker.contains(e.target) && e.target !== toggle) open(false); });
+  document.addEventListener("click", (e) => { if (!picker.contains(e.target) && e.target !== toggle) open(false); }, { signal: BQ.signal });
   form.addEventListener("keydown", (e) => { if (e.key === "Escape") open(false); });
   form.prepend(toggle);
   form.append(picker);

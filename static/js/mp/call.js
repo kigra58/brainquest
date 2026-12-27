@@ -96,7 +96,16 @@ window.BQCall = ({ send, matchId, ice, players, me }) => {
     track.enabled = !track.enabled;
     e.currentTarget.textContent = track.enabled ? "Mute" : "Unmute";
   });
-  window.addEventListener("beforeunload", () => stream && leave());
+  window.addEventListener("beforeunload", () => stream && leave(), { signal: BQ.signal });
+  /* Leaving the page ends the call; its elements are already gone, so only the media is touched. */
+  BQ.onLeave(() => {
+    if (!stream) return;
+    others().forEach((p) => signal(p.id, { kind: "leave" }));
+    peers.forEach(({ pc }) => { pc.onconnectionstatechange = null; pc.close(); });
+    peers.clear();
+    stream.getTracks().forEach((t) => t.stop());
+    stream = null;
+  });
   buttons();
   return { receive: (f, n, d) => receive(f, n, d).catch(() => BQ.toast("The call could not connect.", "danger")), count: () => peers.size };
 };

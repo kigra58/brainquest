@@ -1,6 +1,6 @@
 {% extends "layouts/game.html" %}
 {% block title %}{{ game.name }}{% endblock %}
-{% block renderer %}<script src="/static/js/games/{{ game.slug }}.js" defer></script>{% endblock %}
+{% block renderer %}<template data-lib="/static/js/games/{{ game.slug }}.js"></template>{% endblock %}
 {% block game %}
 <div class="row between wrap">
   <div class="row"><img src="/static/icons/{{ game.slug }}.svg" alt="" width="48" height="48"><h1>{{ game.name }}</h1></div>

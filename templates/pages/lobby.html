@@ -1,9 +1,8 @@
 {% extends "layouts/base.html" %}
 {% block title %}Play Online{% endblock %}
-{% block head %}
-<link rel="stylesheet" href="/static/css/multiplayer.css">
-<script src="/static/js/mp/socket.js" defer></script>
-<script src="/static/js/mp/lobby.js" defer></script>
+{% block scripts %}
+<template data-lib="/static/js/mp/socket.js"></template>
+<template data-run="/static/js/mp/lobby.js"></template>
 {% endblock %}
 {% block content %}
 <div class="row between wrap">

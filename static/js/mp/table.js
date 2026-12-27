@@ -51,7 +51,7 @@
     } else if (msg.type === "chat") chat.add(msg.line);
     else if (msg.type === "typing") chat.typing(msg.from, msg.on);
     else if (msg.type === "signal") call.receive(msg.from, msg.name, msg.data);
-    else if (msg.type === "gone") location.href = "/play";
+    else if (msg.type === "gone") BQ.visit("/play");
     else if (msg.type === "error") BQ.toast(msg.message, "danger");
   });
   chat = BQChat(send, id);
@@ -67,6 +67,6 @@
       return;
     }
     send({ type: "leave", match: id });
-    if (view?.status === "waiting") setTimeout(() => { location.href = "/play"; }, 300);
+    if (view?.status === "waiting") setTimeout(() => { if (host.isConnected) BQ.visit("/play"); }, 300);
   });
 })();

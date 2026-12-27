@@ -20,8 +20,8 @@
     choose(themes[(themes.indexOf(read()) + 1) % themes.length]);
   });
   /* The settings page offers the same choice as radio cards. */
-  document.querySelectorAll('input[name="theme"]').forEach((input) => {
-    input.addEventListener("change", () => choose(input.value));
+  document.addEventListener("change", (e) => {
+    if (e.target.matches('input[name="theme"]')) choose(e.target.value);
   });
 
   const collapse = document.querySelector("[data-collapse]");
@@ -94,5 +94,5 @@
     return json.data;
   };
 
-  window.BQ = { api, toast, renderers: {}, register(slug, factory) { this.renderers[slug] = factory; } };
+  window.BQ = { api, toast, syncTheme: () => apply(read()), renderers: {}, register(slug, factory) { this.renderers[slug] = factory; } };
 })();

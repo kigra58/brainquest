@@ -131,7 +131,11 @@ pub async fn game_cards(state: &AppState, user: Option<i64>) -> AppResult<Vec<Ga
                     unlocked: d <= top,
                     requirement: unlock::requirement(d),
                     completed: done(d),
-                    have: if d == top + 1 { done(top).min(unlock::REQUIRED[usize::from(top)]) } else { 0 },
+                    have: if d == top + 1 {
+                        done(top).min(unlock::REQUIRED[usize::from(top)])
+                    } else {
+                        0
+                    },
                     need: if d == top + 1 { unlock::REQUIRED[usize::from(top)] } else { 0 },
                 })
                 .collect();

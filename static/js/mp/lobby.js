@@ -18,7 +18,7 @@
     if (!items.length) list.append(Object.assign(document.createElement("li"), { className: "empty", textContent: empty }));
   };
   const send = BQSocket(() => send({ type: "lobby" }), (msg) => {
-    if (msg.type === "go") location.href = `/play/${msg.match}`;
+    if (msg.type === "go") BQ.visit(`/play/${msg.match}`);
     else if (msg.type === "chat") chat.add(msg.line);
     else if (msg.type === "typing") chat.typing(msg.from, msg.on);
     else if (msg.type === "error") BQ.toast(msg.message, "danger");
@@ -27,7 +27,7 @@
       $("[data-count]").textContent = online.length;
       $("[data-online]").replaceChildren(...online.map((n) => Object.assign(document.createElement("span"), { className: "badge badge-success", textContent: n })));
       fill("[data-open]", open.map((t) => row(names[t.game], `by ${t.host} · ${t.taken}/${t.seats}`, "Join", () => send({ type: "join", code: t.code }))), "No open tables. Start one above.");
-      fill("[data-mine]", mine.map((t) => row(names[t.game], `${t.status === "waiting" ? "waiting" : "in progress"} · code ${t.code}`, "Open", () => { location.href = `/play/${t.id}`; })), "No games in progress.");
+      fill("[data-mine]", mine.map((t) => row(names[t.game], `${t.status === "waiting" ? "waiting" : "in progress"} · code ${t.code}`, "Open", () => { BQ.visit(`/play/${t.id}`); })), "No games in progress.");
       chat.set(lines);
     }
   });

@@ -27,7 +27,7 @@ Four in a Row and Tic-Tac-Toe over a WebSocket (`/ws`), with
 a lobby, table codes, chat, presence ("appear offline" included) and voice or video calls (WebRTC).
 The server validates every move. `/offline` plays against the computer or on one device and works
 without a connection after the first visit; its rules are in `static/js/mp/rules.js`
-(check with `node static/js/mp/rules.test.js`).
+(check with `node tests/js/rules.test.js`).
 
 - Other people can only join once the app is deployed where they can reach it, over HTTPS
   (required for microphone and camera).

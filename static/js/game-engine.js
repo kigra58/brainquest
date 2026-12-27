@@ -28,6 +28,7 @@
   };
 
   const fail = (error) => {
+    if (!host.isConnected) return;
     status(error.message);
     toast(error.message, "danger");
   };
@@ -130,6 +131,7 @@
   });
 
   const showSummary = (r) => {
+    if (!dialog.isConnected) return;
     const q = (s) => dialog.querySelector(s);
     q("[data-summary-title]").textContent = r.level_up ? `Level up! You reached level ${r.level}` : "Puzzle solved!";
     let note = r.guest ? "Create an account to earn XP, keep streaks and unlock harder levels."
@@ -182,15 +184,16 @@
     }),
   };
 
+  const { signal } = window.BQ;
   document.addEventListener("click", (event) => {
     const target = event.target.closest("[data-act]");
     if (target) actions[target.dataset.act]?.();
     if (event.target.closest("[data-close]")) dialog.close();
-  });
+  }, { signal });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) setPaused(true).catch(() => {});
-  });
-  setInterval(() => {
+  }, { signal });
+  const ticking = setInterval(() => {
     if (session && !done && !paused) hud("time", clock(++elapsed));
   }, 1000);
 
@@ -225,6 +228,10 @@
   };
   window.BQ.where = (i, width) => `Row ${Math.floor(i / width) + 1}, column ${(i % width) + 1}`;
 
-  document.addEventListener("DOMContentLoaded", () => load());
+  window.BQ.onLeave(() => {
+    clearInterval(ticking);
+    setPaused(true).catch(() => {});
+  });
+  window.BQ.ready(() => load());
   queue = Promise.resolve();
 })();

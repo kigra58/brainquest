@@ -1,7 +1,6 @@
 {% extends "layouts/base.html" %}
-{% block head %}
-<link rel="stylesheet" href="/static/css/games.css">
-<script src="/static/js/game-engine.js" defer></script>
+{% block scripts %}
+<template data-run="/static/js/game-engine.js"></template>
 {% block renderer %}{% endblock %}
 {% endblock %}
 {% block content %}{% block game %}{% endblock %}{% endblock %}

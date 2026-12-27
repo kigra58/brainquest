@@ -32,6 +32,7 @@ impl AppState {
 pub fn router(state: AppState) -> Router {
     let dynamic = routes::router()
         .fallback(routes::not_found)
+        .layer(axum_mw::from_fn(middleware::pages::pages))
         .layer(axum_mw::from_fn_with_state(state.clone(), middleware::authentication::visitor))
         .layer(axum_mw::from_fn_with_state(state.clone(), middleware::rate_limit::limit));
     Router::new()

@@ -1,13 +1,12 @@
 {% extends "layouts/base.html" %}
 {% block title %}{{ name }}{% endblock %}
-{% block head %}
-<link rel="stylesheet" href="/static/css/multiplayer.css">
-<script src="/static/js/mp/socket.js" defer></script>
-<script src="/static/js/mp/chessboard.js" defer></script>
-<script src="/static/js/mp/boardfx.js" defer></script>
-<script src="/static/js/mp/boards.js" defer></script>
-<script src="/static/js/mp/call.js" defer></script>
-<script src="/static/js/mp/table.js" defer></script>
+{% block scripts %}
+<template data-lib="/static/js/mp/socket.js"></template>
+<template data-lib="/static/js/mp/chessboard.js"></template>
+<template data-lib="/static/js/mp/boardfx.js"></template>
+<template data-lib="/static/js/mp/boards.js"></template>
+<template data-lib="/static/js/mp/call.js"></template>
+<template data-run="/static/js/mp/table.js"></template>
 {% endblock %}
 {% block content %}
 <div data-table="{{ id }}" data-ice="{{ ice }}" class="stack">

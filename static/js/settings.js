@@ -1,5 +1,6 @@
 /* Progressive extras: the forms work without this script. */
 (() => {
+  window.BQ.syncTheme();
   const reveal = document.querySelector("[data-reveal]");
   const confirm = document.querySelector("[data-confirm]");
   const next = document.querySelector('input[name="new_password"]');

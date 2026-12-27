@@ -1,6 +1,6 @@
 {% extends "layouts/base.html" %}
 {% block title %}Dashboard{% endblock %}
-{% block head %}<script src="/static/js/dashboard.js" defer></script>{% endblock %}
+{% block scripts %}<template data-run="/static/js/dashboard.js"></template>{% endblock %}
 {% block content %}
 <header class="greeting">
   <h1>Welcome back{% if let Some(n) = ctx.user %}, <em>{{ n }}</em>{% endif %}</h1>
