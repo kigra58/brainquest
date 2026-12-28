@@ -103,6 +103,17 @@ templates/         Askama pages and components
 static/            CSS design system, game scripts, icons
 ```
 
+## Navigation without reloads
+
+[Datastar](https://data-star.dev/) (v1.0.5, in `static/js/vendor/`) fetches the next page and swaps
+only `<main>`; `static/js/nav.js` updates the address bar and runs that page's scripts. When adding
+a page or a script:
+
+- List scripts in the template's `scripts` block: `<template data-lib="...">` for code that defines
+  something (loaded once), `<template data-run="...">` for code that sets up the page (every visit).
+- Stop timers, sockets and `document`/`window` listeners with `BQ.onLeave` or `BQ.signal`.
+- Add a new top-level path to `PAGES` in `nav.js`, or its links load the page normally.
+
 ## Game rules worth knowing
 
 - XP is paid once per puzzle; replays earn nothing.
