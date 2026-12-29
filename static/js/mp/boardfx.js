@@ -185,26 +185,43 @@
       const board = root.querySelector(".ludo");
       state.tokens.forEach((tokens, seat) => tokens.forEach((progress, index) => {
         const old = before.tokens[seat]?.[index];
-        /* Celebrate a token reaching home, and mark one being sent back. */
+        /* Celebrate a token reaching home. A captured token goes back without one. */
         const goal = state.tokens.length > 4 ? 82 : 56;
-        const home = progress === goal && old !== goal, sent = progress < 0 && old >= 0;
-        if (!home && !sent) return;
+        if (progress !== goal || old === goal) return;
         const token = board.querySelector(`[data-id="${state.colors[seat]}-${index}"]`);
         setTimeout(() => {
           const x = token.offsetLeft, y = token.offsetTop;
-          burst(board, x, y, home ? 26 : 12, home ? 90 : 50);
+          burst(board, x, y, 26, 90);
         }, 700);
       }));
     },
   };
 
-  window.BQBoardFx = (root, game, before, state) => {
+  /* Names the winner over the board until it is pressed or a few seconds pass. */
+  const banner = (root, name) => {
+    const note = document.createElement("button");
+    note.type = "button";
+    note.className = "win-banner";
+    note.title = "Close";
+    note.setAttribute("aria-live", "assertive");
+    const cup = Object.assign(document.createElement("span"), { textContent: "🏆" });
+    cup.setAttribute("aria-hidden", "true");
+    note.append(cup, Object.assign(document.createElement("strong"), { textContent: name === "You" ? "You win!" : `${name} wins!` }));
+    note.addEventListener("click", () => note.remove());
+    root.append(note);
+    animate(note, [{ scale: 0, rotate: "-8deg" }, { scale: 1.08, rotate: "2deg" }, { scale: 1, rotate: "0deg" }], { duration: 600, easing: spring });
+    setTimeout(() => note.remove(), 8000);
+  };
+
+  window.BQBoardFx = (root, game, before, state, names) => {
     games[game]?.(root, before, state);
     /* A win is celebrated once, when it happens. */
     if (before && before.winner === null && won(state)) {
       setTimeout(() => {
         const board = root.firstElementChild;
-        if (board) burst(root, board.offsetLeft + board.offsetWidth / 2, board.offsetTop + board.offsetHeight / 2, 90, 240);
+        if (!board) return;
+        burst(root, board.offsetLeft + board.offsetWidth / 2, board.offsetTop + board.offsetHeight / 2, 90, 240);
+        if (game === "ludo") banner(root, names?.[state.winner] ?? "Player " + (state.winner + 1));
       }, 500);
     }
   };

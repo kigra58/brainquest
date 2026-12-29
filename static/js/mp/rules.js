@@ -214,11 +214,31 @@
       return s;
     },
     computer(s) {
+      const me = s.turn, last = track(s) - 2;
+      /* Opposing tokens that could land on this progress of mine with one roll. */
+      const threats = (tokens, progress) => {
+        if (progress < 0 || progress > last) return 0;
+        const at = spot(s, s.colors[me], progress);
+        if (safe(at)) return 0;
+        return tokens.reduce((n, list, other) => n + (other === me ? 0 : list.filter((p) => {
+          if (p < 0 || p > last) return false;
+          const gap = (at - spot(s, s.colors[other], p) + track(s)) % track(s);
+          return gap >= 1 && gap <= 6 && p + gap <= last;
+        }).length), 0);
+      };
+      /* What would be lost if the token were captured: the further along, the more. */
+      const stake = (progress) => 20 + progress;
       return pick(this.legal(s), (m) => {
         if (m.roll) return 0;
-        const from = s.tokens[s.turn][m.token], to = from < 0 ? 0 : from + s.dice;
-        const captures = this.apply(s, m).note === "Captured a token!";
-        return (to === goal(s) ? 90 : 0) + (captures ? 80 : 0) + (from < 0 ? 60 : 0) + (to <= track(s) - 2 && safe(spot(s, s.colors[s.turn], to)) ? 20 : 0) + to;
+        const from = s.tokens[me][m.token], to = from < 0 ? 0 : from + s.dice;
+        const next = this.apply(s, m);
+        const taken = s.tokens.reduce((sum, list, other) => sum + (other === me ? 0 : list.reduce((n, p, i) => n + (p >= 0 && next.tokens[other][i] < 0 ? 40 + p : 0), 0)), 0);
+        let score = taken + (to === goal(s) ? 80 : 0) + (from < 0 ? 45 : 0);
+        if (to > last && from <= last) score += 25;
+        if (to <= last && safe(spot(s, s.colors[me], to))) score += 15;
+        if (threats(s.tokens, from)) score += stake(from) * 0.6;
+        if (threats(next.tokens, to)) score -= stake(to) * 0.8;
+        return score + (to / goal(s)) * 10;
       });
     },
   };

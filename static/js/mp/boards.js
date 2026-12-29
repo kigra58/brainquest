@@ -133,6 +133,15 @@
     });
     const stacks = new Map();
     const live = new Set();
+    /* How long the token that is moving forward takes to arrive; a captured one waits that long. */
+    let landing = 0;
+    if (!still()) {
+      state.tokens.forEach((tokens, owner) => tokens.forEach((progress, index) => {
+        const previous = view.seen.get(`${state.colors[owner]}-${index}`);
+        if (previous !== undefined && progress > previous) landing = Math.min(160 * (progress - Math.max(previous, 0) + (previous < 0 ? 2 : 1)), 1100);
+      }));
+    }
+    view.landing = landing;
     state.tokens.forEach((tokens, owner) => tokens.forEach((progress, index) => {
       const colour = state.colors[owner];
       const id = `${colour}-${index}`;
@@ -160,7 +169,8 @@
           const frame = { top: `${c.top}%`, left: `${c.left}%`, scale: 1 };
           return i < route.length - 1 ? [frame, { top: `${(c.top + route[i + 1].top) / 2}%`, left: `${(c.left + route[i + 1].left) / 2}%`, scale: 1.45 }] : [frame];
         });
-        token.animate(frames, { duration: Math.min(160 * route.length, 1100), easing: "linear" });
+        const delay = progress < previous ? landing : 0;
+        token.animate(frames, { duration: Math.min(160 * route.length, 1100), delay, fill: "backwards", easing: "linear" });
       }
       view.seen.set(id, progress);
       token.dataset.stack = `${key}#${stack}`;
@@ -169,7 +179,7 @@
       const can = owner === seat && state.turn === seat && legal.some((m) => m.token === index);
       token.classList.toggle("can", can);
       token.disabled = !can;
-      token.move = can ? () => onMove({ token: index }) : null;
+      token.move = can ? () => { clearTimeout(view.timer); onMove({ token: index }); } : null;
     }));
     view.tokens.forEach((token) => {
       const [key, stack] = (token.dataset.stack || "#0").split("#");
@@ -185,6 +195,15 @@
     });
     view.tokens.forEach((token, id) => { if (!live.has(id)) { token.remove(); view.tokens.delete(id); view.seen.delete(id); } });
 
+    /* With only one token able to move there is nothing to choose, so it goes once the die has settled. */
+    const forced = state.turn === seat && legal.length === 1 && legal[0].token !== undefined;
+    const position = JSON.stringify([state.tokens, state.turn, state.dice]);
+    if (position !== view.position) {
+      view.position = position;
+      clearTimeout(view.timer);
+      if (forced) view.timer = setTimeout(() => { if (view.grid.isConnected && view.position === position) onMove(legal[0]); }, 800);
+    }
+
     const bar = el("div", "ludo-bar");
     const colour = state.colors[state.turn];
     const canRoll = legal.some((m) => m.roll);
@@ -199,7 +218,7 @@
     view.die = thrown;
     const info = el("div", "ludo-info");
     info.append(el("span", `badge l${colour}`, `${names?.[state.turn] ?? COLOURS[colour]} to play`),
-      el("span", "small muted", canRoll ? "Press the die to roll" : legal.length ? "Pick a glowing token" : state.note || ""),
+      el("span", "small muted", canRoll ? "Press the die to roll" : forced ? "Only one move, moving it for you" : legal.length ? "Pick a glowing token" : state.note || ""),
       el("span", "small", legal.length || canRoll ? state.note || "" : ""));
     bar.append(die, info);
     if (view.grid.parentNode !== root) root.replaceChildren(view.grid);
@@ -323,9 +342,10 @@
       if (game !== "ludo" && game !== "chess") root.replaceChildren();
       renderers[game](root, { ...model, memory });
       /* Redraws of the same position (selection, presence) compare equal and animate nothing. */
-      BQBoardFx(root, game, memory.seen, model.state);
+      BQBoardFx(root, game, memory.seen, model.state, model.names);
       const event = window.BQSfx?.turnEvent(memory.seen, model.state, model.viewer);
-      if (event) BQSfx.play(game, event);
+      const arrives = event === "capture" || event === "score" ? (memory.ludo?.landing ?? 0) / 1000 : 0;
+      if (event) BQSfx.play(game, event, arrives);
       memory.seen = model.state;
     };
     memory.redraw = () => draw(model);

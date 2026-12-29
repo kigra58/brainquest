@@ -218,6 +218,50 @@ mod tests {
     }
 
     #[test]
+    fn every_seat_rolls_about_the_same_share_of_sixes() {
+        for seats in [2u8, 4, 6] {
+            let mut rolls = vec![0u32; usize::from(seats)];
+            let mut sixes = rolls.clone();
+            for _ in 0..500 {
+                let mut state = Ludo.new_state(seats);
+                while state["winner"].is_null() {
+                    let seat = state["turn"].as_u64().unwrap() as usize;
+                    let mv = Ludo.legal(&state).remove(0);
+                    state = Ludo.apply(&state, seat as u8, &mv).unwrap();
+                    if mv["roll"] == true {
+                        rolls[seat] += 1;
+                        sixes[seat] += u32::from(state["rolled"] == 6);
+                    }
+                }
+            }
+            let percent: Vec<f64> = sixes.iter().zip(&rolls).map(|(&s, &r)| 100.0 * f64::from(s) / f64::from(r)).collect();
+            println!("server, {seats} players, sixes per seat: {percent:.2?}");
+            assert!(percent.iter().all(|p| (p - 100.0 / 6.0).abs() < 1.0), "{percent:?}");
+        }
+    }
+
+    #[test]
+    fn star_and_start_squares_protect_a_token() {
+        for seats in [4u8, 6] {
+            let length = seats * ARM;
+            for target in (0..length).filter(|&q| safe(q)) {
+                // Colour 0 counts from square 0 and colour 1 from square 13.
+                let from = (target + length - ARM - 1) % length;
+                if from + 1 > length - 2 {
+                    continue;
+                }
+                let mut s = start(seats);
+                s.tokens[0][0] = target as i8;
+                s.tokens[1][0] = from as i8;
+                s.turn = 1;
+                roll(&mut s, 1);
+                move_token(&mut s, 0).unwrap();
+                assert_eq!(s.tokens[0][0], target as i8, "captured on safe square {target}");
+            }
+        }
+    }
+
+    #[test]
     fn five_or_six_players_use_the_longer_board() {
         let mut s = start(6);
         assert_eq!((s.colors.len(), home(&s), last_track(&s)), (6, 82, 76));

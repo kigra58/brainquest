@@ -321,3 +321,6 @@
 .no-net[open] { display: grid; gap: var(--space-3); }
 a.play-choice { align-items: center; justify-content: center; gap: var(--space-3); min-height: 14rem; color: var(--text); text-align: center; text-decoration: none; }
 .play-choice svg { width: 3.5rem; height: 3.5rem; fill: none; stroke: var(--primary); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.mp-board { position: relative; }
+.win-banner { position: absolute; top: 40%; left: 50%; translate: -50% -50%; z-index: 5; display: grid; justify-items: center; gap: var(--space-2); max-width: 90%; padding: var(--space-4) var(--space-6); border: 3px solid var(--warning); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); box-shadow: 0 20px 50px rgb(0 0 0 / .45); overflow-wrap: anywhere; cursor: pointer; }
+.win-banner span { font-size: 3rem; line-height: 1; } .win-banner strong { font-size: 1.6rem; }

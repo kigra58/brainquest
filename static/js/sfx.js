@@ -107,7 +107,8 @@
   const turnEvent = (before, state, seat) => {
     if (!before || JSON.stringify(before) === JSON.stringify(state)) return null;
     if (before.winner === null && state.winner !== null && state.winner !== undefined) {
-      return state.winner === -1 || state.winner === seat || seat === undefined ? "win" : "lose";
+      /* A Ludo win is celebrated for the whole table. */
+      return state.tokens || state.winner === -1 || state.winner === seat || seat === undefined ? "win" : "lose";
     }
     if (state.tokens) {
       const home = state.tokens.length > 4 ? 82 : 56;
