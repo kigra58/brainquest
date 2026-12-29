@@ -178,13 +178,16 @@
     (s, m) => [5, 4, 3, 2, 1, 0].map((r) => r * 7 + m.col).find((i) => !s.cells[i]));
   const tictactoe = line(9, 3, 3, (s) => s.cells.flatMap((v, cell) => (v ? [] : [{ cell }])), (_, m) => m.cell);
 
-  const HOME = 56, SAFE = [0, 8, 13, 21, 26, 34, 39, 47];
-  const spot = (colour, p) => (colour * 13 + p) % 52;
-  const movable = (s, die) => [0, 1, 2, 3].filter((t) => { const p = s.tokens[s.turn][t]; return p < 0 ? die === 6 : p < HOME && p + die <= HOME; });
+  /* Five or six players use the six-armed board; 13 squares to an arm, the start and the star are safe. */
+  const track = (s) => (s.tokens.length > 4 ? 78 : 52);
+  const goal = (s) => track(s) + 4;
+  const spot = (s, colour, p) => (colour * 13 + p) % track(s);
+  const safe = (square) => square % 13 === 0 || square % 13 === 8;
+  const movable = (s, die) => [0, 1, 2, 3].filter((t) => { const p = s.tokens[s.turn][t]; return p < 0 ? die === 6 : p < goal(s) && p + die <= goal(s); });
   const pass = (s) => { s.turn = (s.turn + 1) % s.tokens.length; s.sixes = 0; s.dice = null; };
   const ludo = {
-    seats: 4,
-    start: (seats = 2) => ({ tokens: Array.from({ length: seats }, () => [-1, -1, -1, -1]), colors: seats === 2 ? [0, 2] : [0, 1, 2, 3].slice(0, seats), turn: 0, dice: null, rolled: null, sixes: 0, winner: null, note: "Roll a 6 to bring out a token" }),
+    seats: 6,
+    start: (seats = 2) => ({ tokens: Array.from({ length: seats }, () => [-1, -1, -1, -1]), colors: seats === 2 ? [0, 2] : [0, 1, 2, 3, 4, 5].slice(0, seats), turn: 0, dice: null, rolled: null, sixes: 0, winner: null, note: "Roll a 6 to bring out a token" }),
     legal: (s) => (s.winner !== null ? [] : s.dice === null ? [{ roll: true }] : movable(s, s.dice).map((token) => ({ token }))),
     apply(state, m, die = 1 + Math.floor(Math.random() * 6)) {
       const s = structuredClone(state);
@@ -197,14 +200,15 @@
       }
       const seat = s.turn, from = s.tokens[seat][m.token], to = from < 0 ? 0 : from + s.dice;
       s.tokens[seat][m.token] = to;
-      let again = s.dice === 6 || to === HOME;
+      let again = s.dice === 6 || to === goal(s);
       s.note = `Moved ${s.dice}`;
-      if (to <= 50 && !SAFE.includes(spot(s.colors[seat], to))) {
+      const last = track(s) - 2, at = spot(s, s.colors[seat], to);
+      if (to <= last && !safe(at)) {
         s.tokens.forEach((tokens, other) => tokens.forEach((p, i) => {
-          if (other !== seat && p >= 0 && p <= 50 && spot(s.colors[other], p) === spot(s.colors[seat], to)) { tokens[i] = -1; again = true; s.note = "Captured a token!"; }
+          if (other !== seat && p >= 0 && p <= last && spot(s, s.colors[other], p) === at) { tokens[i] = -1; again = true; s.note = "Captured a token!"; }
         }));
       }
-      if (s.tokens[seat].every((p) => p === HOME)) { s.winner = seat; s.note = "All tokens home"; s.dice = null; }
+      if (s.tokens[seat].every((p) => p === goal(s))) { s.winner = seat; s.note = "All tokens home"; s.dice = null; }
       else if (again) s.dice = null;
       else pass(s);
       return s;
@@ -214,7 +218,7 @@
         if (m.roll) return 0;
         const from = s.tokens[s.turn][m.token], to = from < 0 ? 0 : from + s.dice;
         const captures = this.apply(s, m).note === "Captured a token!";
-        return (to === HOME ? 90 : 0) + (captures ? 80 : 0) + (from < 0 ? 60 : 0) + (SAFE.includes(spot(s.colors[s.turn], to)) ? 20 : 0) + to;
+        return (to === goal(s) ? 90 : 0) + (captures ? 80 : 0) + (from < 0 ? 60 : 0) + (to <= track(s) - 2 && safe(spot(s, s.colors[s.turn], to)) ? 20 : 0) + to;
       });
     },
   };

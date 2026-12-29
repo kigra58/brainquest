@@ -22,4 +22,6 @@ details summary { list-style: none; width: fit-content; }
 details summary::-webkit-details-marker { display: none; }
 details[open] summary { margin-bottom: var(--space-4); }
 .setting.danger-zone h2 { color: var(--danger); }
+.setting.danger-zone:not(:has(details[open])) { align-items: center; }
+.setting.danger-zone summary { margin-left: auto; border-color: var(--danger); color: var(--danger); }
 @media (max-width: 700px) { .setting { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); } }

@@ -14,6 +14,12 @@ use axum::{
 use serde_json::json;
 
 #[derive(Template)]
+#[template(path = "pages/play.html")]
+struct PlayPage {
+    ctx: Ctx,
+}
+
+#[derive(Template)]
 #[template(path = "pages/lobby.html")]
 struct LobbyPage {
     ctx: Ctx,
@@ -27,6 +33,12 @@ struct MatchPage {
     id: String,
     name: String,
     ice: String,
+}
+
+/// The choice between playing with friends and against the computer.
+pub async fn play(v: Visitor) -> Result<Html<String>, AppError> {
+    v.require()?;
+    render(PlayPage { ctx: Ctx::new(&v, "play") })
 }
 
 pub async fn lobby(v: Visitor) -> Result<Html<String>, AppError> {

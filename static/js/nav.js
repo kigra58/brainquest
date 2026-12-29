@@ -58,6 +58,8 @@
       markActive();
       window.scrollTo(0, 0);
     }
+    /* The top bar outlives page changes, so a page heading is moved in and cleared on each visit. */
+    document.querySelector("[data-topbar-title]")?.replaceChildren(...(main.querySelector("[data-page-head]")?.children ?? []));
     window.BQMotion?.(main);
     try {
       /* data-lib defines something and loads once; data-run sets up this page and runs every visit. */

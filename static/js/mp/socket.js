@@ -10,8 +10,12 @@ window.BQSocket = (onOpen, onMessage) => {
     badge.className = `badge${online && !hidden() ? " badge-success" : ""}`;
   };
   const send = (message) => {
-    if (socket?.readyState !== WebSocket.OPEN) return message.type === "typing" ? undefined : BQ.toast("You are offline. Try again in a moment.", "danger");
+    if (socket?.readyState !== WebSocket.OPEN) {
+      if (message.type !== "typing") BQ.toast("You are offline. Try again in a moment.", "danger");
+      return false;
+    }
     socket.send(JSON.stringify(message));
+    return true;
   };
   const connect = () => {
     socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
@@ -52,6 +56,10 @@ window.BQChat = (send, matchId) => {
   const list = document.querySelector("[data-chat]");
   const form = document.querySelector("[data-chat-form]");
   const input = form.text;
+  const me = list.closest(".chat").dataset.me;
+  const jump = document.querySelector("[data-chat-jump]");
+  const count = document.querySelector("[data-chat-count]");
+  const submit = form.querySelector(".send-btn");
 
   /* Who else is writing. Each name expires in case the "stopped" notice never arrives. */
   const writers = new Map();
@@ -78,10 +86,19 @@ window.BQChat = (send, matchId) => {
     toldAt = on ? Date.now() : 0;
     send({ type: "typing", match: matchId, on });
   };
-  input.addEventListener("input", () => tell(input.value.trim() !== ""));
+  /* Send stays off while there is nothing to send; the count appears near the limit. */
+  const refresh = () => {
+    submit.disabled = !input.value.trim();
+    count.hidden = input.value.length < input.maxLength - 100;
+    count.textContent = input.maxLength - input.value.length;
+  };
+  input.addEventListener("input", () => {
+    refresh();
+    tell(input.value.trim() !== "");
+  });
 
   /* Emoji picker. */
-  const toggle = Object.assign(document.createElement("button"), { type: "button", className: "btn emoji-toggle", textContent: "😊", title: "Add an emoji" });
+  const toggle = Object.assign(document.createElement("button"), { type: "button", className: "emoji-toggle", textContent: "😊", title: "Add an emoji" });
   toggle.setAttribute("aria-label", "Add an emoji");
   toggle.setAttribute("aria-expanded", "false");
   const picker = Object.assign(document.createElement("div"), { className: "emoji-picker", hidden: true });
@@ -98,27 +115,97 @@ window.BQChat = (send, matchId) => {
     return button;
   }));
   toggle.addEventListener("click", () => open(picker.hidden));
-  document.addEventListener("click", (e) => { if (!picker.contains(e.target) && e.target !== toggle) open(false); }, { signal: BQ.signal });
+  document.addEventListener("click", (e) => { if (!picker.contains(e.target) && !toggle.contains(e.target)) open(false); }, { signal: BQ.signal });
   form.addEventListener("keydown", (e) => { if (e.key === "Escape") open(false); });
   form.prepend(toggle);
   form.append(picker);
 
+  /* Messages: bubbles, grouped by sender, split by day. */
+  const make = (tag, className, text = "") => Object.assign(document.createElement(tag), { className, textContent: text });
+  const keyOf = (line) => JSON.stringify([line.from, line.at, line.text]);
+  let last, unread = 0;
+
+  const dayName = (date) => {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    if (date.toDateString() === new Date().toDateString()) return "Today";
+    if (date.toDateString() === yesterday.toDateString()) return "Yesterday";
+    return date.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+  };
+
+  const hue = (name) => [...name].reduce((sum, c) => (sum * 31 + c.codePointAt(0)) % 360, 7);
+
+  const atBottom = () => list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+  const toBottom = () => {
+    list.scrollTop = list.scrollHeight;
+    unread = 0;
+    jump.hidden = true;
+  };
+  jump.addEventListener("click", () => { toBottom(); list.focus(); });
+  list.addEventListener("scroll", () => { if (atBottom()) { unread = 0; jump.hidden = true; } });
+
+  const append = (line) => {
+    const date = new Date(line.at);
+    const before = last && new Date(last.at);
+    const newDay = before?.toDateString() !== date.toDateString();
+    /* A follow-up from the same person within five minutes drops the name and picture. */
+    const grouped = !newDay && last.from === line.from && date - before < 5 * 60 * 1000;
+    list.querySelector(".chat-empty")?.remove();
+    if (newDay) list.append(make("li", "chat-day", dayName(date)));
+
+    const mine = line.from === me;
+    const item = make("li", `chat-msg${mine ? " is-mine" : ""}${grouped ? " is-grouped" : ""}`);
+    if (!mine) {
+      const avatar = make("span", "chat-avatar", [...line.from][0]?.toUpperCase());
+      avatar.setAttribute("aria-hidden", "true");
+      avatar.style.setProperty("--hue", hue(line.from));
+      item.append(avatar);
+    }
+    const meta = make("div", "chat-meta");
+    const time = make("time", "", date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+    time.dateTime = line.at;
+    meta.append(make("strong", "", mine ? "You" : line.from), time);
+    const bubble = make("p", "chat-bubble", line.text);
+    bubble.title = date.toLocaleString();
+    const body = make("div", "chat-body");
+    body.append(meta, bubble);
+    item.append(body);
+    list.append(item);
+    last = line;
+  };
+
+  /* New messages never pull someone away from older ones they are reading. */
   const add = (line) => {
     typing(line.from, false);
-    const item = document.createElement("li");
-    const name = Object.assign(document.createElement("strong"), { textContent: line.from });
-    const time = Object.assign(document.createElement("time"), { textContent: new Date(line.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
-    item.append(name, time, Object.assign(document.createElement("p"), { textContent: line.text }));
-    list.append(item);
-    list.scrollTop = list.scrollHeight;
+    const follow = line.from === me || atBottom();
+    append(line);
+    if (follow) return toBottom();
+    unread += 1;
+    jump.textContent = `${unread} new message${unread === 1 ? "" : "s"} ↓`;
+    jump.hidden = false;
   };
+
+  const set = (lines) => {
+    /* The server resends history often; redraw only when something is new. */
+    if (last && lines.length && keyOf(lines.at(-1)) === keyOf(last)) return;
+    const follow = !last || atBottom(), from = list.scrollTop;
+    last = undefined;
+    list.replaceChildren();
+    lines.forEach(append);
+    if (!lines.length) list.append(make("li", "chat-empty", "No messages yet. Say hello 👋"));
+    if (follow) toBottom();
+    else list.scrollTop = from;
+  };
+
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    const text = form.text.value.trim();
-    if (text) send({ type: "chat", match: matchId, text });
-    form.text.value = "";
+    const text = input.value.trim();
+    /* Keep the draft when the message could not be sent. */
+    if (!text || !send({ type: "chat", match: matchId, text })) return;
+    input.value = "";
     toldAt = 0;
+    refresh();
     open(false);
   });
-  return { add, typing, set: (lines) => { list.replaceChildren(); lines.forEach(add); } };
+  return { add, typing, set };
 };

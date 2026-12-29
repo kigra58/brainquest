@@ -22,7 +22,7 @@ PRD's branding requirement asks.
 
 ## Multiplayer
 
-`/play` offers Chess, Ludo (2 to 4), Checkers, Reversi, Dots and Boxes (2 to 4), Gomoku,
+`/play` offers Chess, Ludo (2 to 6), Checkers, Reversi, Dots and Boxes (2 to 4), Gomoku,
 Four in a Row and Tic-Tac-Toe over a WebSocket (`/ws`), with
 a lobby, table codes, chat, presence ("appear offline" included) and voice or video calls (WebRTC).
 The server validates every move. `/offline` plays against the computer or on one device and works

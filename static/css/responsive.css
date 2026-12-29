@@ -32,8 +32,6 @@
   .topbar .btn { padding-inline: var(--space-3); white-space: nowrap; }
   .topbar a.badge { display: none; }
   /* The theme button keeps its text for screen readers and shows an icon. */
-  .topbar [data-theme-toggle] { font-size: 0; min-width: 2.5rem; }
-  .topbar [data-theme-toggle]::before { content: "◐"; font-size: 1.25rem; line-height: 1; }
 
   .hero .row { flex-direction: column; align-items: stretch; }
 

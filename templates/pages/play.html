@@ -1,0 +1,17 @@
+{% extends "layouts/base.html" %}
+{% block title %}Play{% endblock %}
+{% block content %}
+<h1>Play</h1>
+<div class="grid grid-2 mp-games">
+  <a class="card mp-game mp-ludo play-choice" href="/play/friends">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4 3.4-5.5 6.5-5.5s5.7 1.5 6.5 5.5M16 5a3.5 3.5 0 0 1 0 6.5M18 14.8c2 .7 3.2 2.3 3.6 5.2"/></svg>
+    <h2>Play with friends</h2>
+    <p class="muted">Pick a game, then invite friends with a code or join a match.</p>
+  </a>
+  <a class="card mp-game mp-chess play-choice" href="/offline">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+    <h2>Play with computer</h2>
+    <p class="muted">Pick a game and play on your own. Works without internet.</p>
+  </a>
+</div>
+{% endblock %}

@@ -17,6 +17,8 @@
   let number = Number(host.dataset.number) || null;
   const difficulty = Number(host.dataset.difficulty);
   let session, renderer, state, past, future, conflicts, hinted, elapsed, paused, done, queue;
+  let mistakes = 0, acted = false;
+  const sound = (event, delay) => { acted = true; window.BQSfx?.play(slug, event, delay); };
 
   const draw = () => {
     renderer.draw({ pub: session.public, state, conflicts, hinted, done });
@@ -44,6 +46,7 @@
     hud("score", result.score);
     number = result.number;
     draw();
+    sound("win", 0.15);
     showSummary(result);
   };
 
@@ -55,6 +58,8 @@
     session.public = result.public;
     conflicts = result.conflicts;
     hud("mistakes", result.total_mistakes);
+    if (result.total_mistakes > mistakes) sound("bad", 0.1);
+    mistakes = result.total_mistakes;
     if (result.public.points !== undefined) hud("score", result.public.points);
     status(result.message);
     draw();
@@ -69,6 +74,7 @@
       future = [];
       state = next;
       hinted = [];
+      sound("move");
       draw();
       submit(next);
     },
@@ -76,6 +82,7 @@
     act(payload) {
       if (done || paused) return;
       hinted = [];
+      sound("move");
       submit(payload);
     },
     status,
@@ -88,6 +95,7 @@
     state = from.pop();
     hinted = [];
     conflicts = [];
+    sound("select");
     draw();
     submit(state);
   };
@@ -122,6 +130,7 @@
     state = session.state ?? renderer.initial(session.public);
     for (const act of ["undo", "redo", "reset"]) button(act).hidden = renderer.actions === true;
     hud("level", `${session.difficulty_name} #${session.number}`);
+    mistakes = session.mistakes;
     hud("mistakes", session.mistakes);
     hud("hints", session.hints);
     hud("time", clock(elapsed));
@@ -168,6 +177,7 @@
       if (done || paused) return;
       const result = await api(`${base}/hint`, { session_id: session.session_id, state });
       hud("hints", result.hints_used);
+      sound("hint");
       const next = result.apply && renderer.apply?.(state, result.apply);
       status(result.message);
       hinted = result.cells;
@@ -185,6 +195,12 @@
   };
 
   const { signal } = window.BQ;
+  /* A press that only picks something up is heard too; moves already made their own sound. */
+  board.addEventListener("click", (event) => {
+    if (!acted && !done && !paused && event.target.closest("button")) sound("select");
+    acted = false;
+  }, { signal });
+  board.addEventListener("pointerdown", () => { acted = false; }, { signal });
   document.addEventListener("click", (event) => {
     const target = event.target.closest("[data-act]");
     if (target) actions[target.dataset.act]?.();

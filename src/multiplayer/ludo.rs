@@ -1,4 +1,4 @@
-//! Ludo for two to four players. Dice are rolled on the server.
+//! Ludo for two to six players. Dice are rolled on the server.
 use super::rules::BoardGame;
 use rand::Rng;
 use serde::{Deserialize, Serialize};
@@ -6,10 +6,8 @@ use serde_json::{json, Value};
 
 pub struct Ludo;
 
-/// Token progress: -1 in the yard, 0..=50 on the track, 51..=55 home column, 56 home.
-const HOME: i8 = 56;
-/// Track squares where nobody can be captured.
-const SAFE: [u8; 8] = [0, 8, 13, 21, 26, 34, 39, 47];
+/// Squares per arm of the board. Each arm has a start square and a star, both safe from capture.
+const ARM: u8 = 13;
 
 #[derive(Clone, Serialize, Deserialize)]
 pub struct State {
@@ -25,8 +23,30 @@ pub struct State {
     pub note: String,
 }
 
-fn square(color: u8, progress: i8) -> u8 {
-    (color * 13 + progress as u8) % 52
+/// Up to four play on the square board; five or six need the six-armed one.
+fn arms(s: &State) -> u8 {
+    if s.tokens.len() > 4 {
+        6
+    } else {
+        4
+    }
+}
+
+/// Token progress: -1 in the yard, 0..=last_track on the track, then 5 home column squares.
+fn last_track(s: &State) -> i8 {
+    (arms(s) * ARM) as i8 - 2
+}
+
+fn home(s: &State) -> i8 {
+    last_track(s) + 6
+}
+
+fn square(s: &State, color: u8, progress: i8) -> u8 {
+    (color * ARM + progress as u8) % (arms(s) * ARM)
+}
+
+fn safe(square: u8) -> bool {
+    matches!(square % ARM, 0 | 8)
 }
 
 fn movable(s: &State, die: u8) -> Vec<usize> {
@@ -34,7 +54,7 @@ fn movable(s: &State, die: u8) -> Vec<usize> {
     (0..4)
         .filter(|&t| match mine[t] {
             -1 => die == 6,
-            p => p < HOME && p + die as i8 <= HOME,
+            p => p < home(s) && p + die as i8 <= home(s),
         })
         .collect()
 }
@@ -70,15 +90,17 @@ pub fn move_token(s: &mut State, token: usize) -> Result<(), &'static str> {
     let from = s.tokens[seat][token];
     let to = if from < 0 { 0 } else { from + die as i8 };
     s.tokens[seat][token] = to;
-    let mut again = die == 6 || to == HOME;
+    let (goal, last) = (home(s), last_track(s));
+    let mut again = die == 6 || to == goal;
     s.note = format!("Moved {die}");
-    if (0..=50).contains(&to) {
-        let at = square(s.colors[seat], to);
-        if !SAFE.contains(&at) {
+    if (0..=last).contains(&to) {
+        let at = square(s, s.colors[seat], to);
+        if !safe(at) {
             for other in (0..s.tokens.len()).filter(|&o| o != seat) {
-                for p in s.tokens[other].iter_mut() {
-                    if (0..=50).contains(p) && square(s.colors[other], *p) == at {
-                        *p = -1;
+                for t in 0..4 {
+                    let p = s.tokens[other][t];
+                    if (0..=last).contains(&p) && square(s, s.colors[other], p) == at {
+                        s.tokens[other][t] = -1;
                         again = true;
                         s.note = "Captured a token!".into();
                     }
@@ -86,7 +108,7 @@ pub fn move_token(s: &mut State, token: usize) -> Result<(), &'static str> {
             }
         }
     }
-    if s.tokens[seat].iter().all(|&p| p == HOME) {
+    if s.tokens[seat].iter().all(|&p| p == goal) {
         s.winner = Some(seat as i8);
         s.note = "All tokens home".into();
         s.dice = None;
@@ -99,7 +121,7 @@ pub fn move_token(s: &mut State, token: usize) -> Result<(), &'static str> {
 }
 
 pub fn start(seats: u8) -> State {
-    let seats = seats.clamp(2, 4);
+    let seats = seats.clamp(2, 6);
     State {
         tokens: vec![[-1; 4]; usize::from(seats)],
         // Two players sit opposite each other.
@@ -123,7 +145,7 @@ impl BoardGame for Ludo {
     }
 
     fn max_seats(&self) -> u8 {
-        4
+        6
     }
 
     fn new_state(&self, seats: u8) -> Value {
@@ -186,12 +208,30 @@ mod tests {
         assert_eq!(s.tokens[0], [26, -1, -1, -1]);
         assert_eq!(s.turn, 1, "a capture earns another turn");
 
-        s.tokens[1] = [54, HOME, HOME, HOME];
+        s.tokens[1] = [54, 56, 56, 56];
         roll(&mut s, 5);
         assert_eq!(s.turn, 0, "overshooting is not a move");
         s.turn = 1;
         roll(&mut s, 2);
         move_token(&mut s, 0).unwrap();
         assert_eq!(s.winner, Some(1));
+    }
+
+    #[test]
+    fn five_or_six_players_use_the_longer_board() {
+        let mut s = start(6);
+        assert_eq!((s.colors.len(), home(&s), last_track(&s)), (6, 82, 76));
+        s.turn = 5; // colour 5 starts at square 65, so 20 squares on is square 7
+        s.tokens[5][0] = 19;
+        s.tokens[0][0] = 7;
+        roll(&mut s, 1);
+        move_token(&mut s, 0).unwrap();
+        assert_eq!((s.tokens[5][0], s.tokens[0][0]), (20, -1), "captured across the wrap");
+
+        s.tokens[5] = [80, 82, 82, 82];
+        roll(&mut s, 2);
+        move_token(&mut s, 0).unwrap();
+        assert_eq!(s.winner, Some(5));
+        assert_eq!(home(&start(4)), 56);
     }
 }

@@ -186,7 +186,8 @@
       state.tokens.forEach((tokens, seat) => tokens.forEach((progress, index) => {
         const old = before.tokens[seat]?.[index];
         /* Celebrate a token reaching home, and mark one being sent back. */
-        const home = progress === 56 && old !== 56, sent = progress < 0 && old >= 0;
+        const goal = state.tokens.length > 4 ? 82 : 56;
+        const home = progress === goal && old !== goal, sent = progress < 0 && old >= 0;
         if (!home && !sent) return;
         const token = board.querySelector(`[data-id="${state.colors[seat]}-${index}"]`);
         setTimeout(() => {

@@ -24,13 +24,40 @@
   line(14, 7, 0, -1, 2); line(13, 6, -1, 0, 5); line(8, 5, 0, -1, 6); line(7, 0, -1, 0, 2);
   const LANES = [[[7, 1], [0, 1]], [[1, 7], [1, 0]], [[7, 13], [0, -1]], [[13, 7], [-1, 0]]];
   const YARDS = [[0, 0], [0, 9], [9, 9], [9, 0]];
-  const COLOURS = ["Red", "Green", "Yellow", "Blue"];
+  const COLOURS = ["Red", "Green", "Yellow", "Blue", "Purple", "Orange"];
   const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   const STARS = [8, 21, 34, 47];
   const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* The six-armed board is measured in cells from its middle; a cell is 5% of the width.
+     Arm 0 points left and the rest follow clockwise. `side` runs -1..1 across an arm. */
+  const CELL = 5, APOTHEM = 1.5 * Math.sqrt(3);
+  const armAngle = (arm) => 180 + (arm % 6) * 60;
+  const polar = (angle, out, side = 0) => {
+    const a = (angle * Math.PI) / 180;
+    return { left: 50 + CELL * (out * Math.cos(a) - side * Math.sin(a)), top: 50 + CELL * (out * Math.sin(a) + side * Math.cos(a)) };
+  };
+  const armCell = (arm, step, side) => ({ ...polar(armAngle(arm), APOTHEM + step + 0.5, side), angle: armAngle(arm) });
+  const HEX_TRACK = [];
+  for (let arm = 0; arm < 6; arm++) {
+    for (let j = 4; j >= 0; j--) HEX_TRACK.push(armCell(arm, j, 1));
+    for (let j = 0; j < 6; j++) HEX_TRACK.push(armCell(arm + 1, j, -1));
+    HEX_TRACK.push(armCell(arm + 1, 5, 0), armCell(arm + 1, 5, 1));
+  }
+  const hexYard = (colour) => polar(armAngle(colour) + 30, 7.6);
+  const hexCentre = (colour, progress, index) => {
+    if (progress < 0) {
+      const { top, left } = hexYard(colour);
+      return { top: top + (index > 1 ? 0.7 : -0.7) * CELL, left: left + (index % 2 ? 0.7 : -0.7) * CELL };
+    }
+    if (progress <= 76) return HEX_TRACK[(colour * 13 + progress) % 78];
+    if (progress < 82) return armCell(colour, 4 - (progress - 77), 0);
+    return polar(armAngle(colour), 1.6);
+  };
+
   /* Centre of the square a token is on, as percentages of the board. */
-  const centre = (colour, progress, index) => {
+  const centre = (colour, progress, index, arms) => {
+    if (arms === 6) return hexCentre(colour, progress, index);
     let cell;
     if (progress < 0) cell = [YARDS[colour][0] + 1.5 + (index > 1 ? 2 : 0), YARDS[colour][1] + 1.5 + (index % 2) * 2];
     else if (progress <= 50) cell = TRACK[(colour * 13 + progress) % 52];
@@ -38,6 +65,39 @@
     else cell = [[7, 6], [6, 7], [7, 8], [8, 7]][colour];
     return { top: ((cell[0] + 0.5) / 15) * 100, left: ((cell[1] + 0.5) / 15) * 100 };
   };
+
+  function yardParts(yard) {
+    const base = el("div", "base");
+    for (let i = 0; i < 4; i++) base.append(el("i", "slot"));
+    const plate = el("span", "plate");
+    yard.append(base, plate);
+    return { yard, plate };
+  }
+
+  function buildHexLudo() {
+    const grid = el("div", "ludo hex");
+    const put = (className, { top, left }, angle) => {
+      const node = el("div", className);
+      node.style.top = `${top}%`;
+      node.style.left = `${left}%`;
+      if (angle !== undefined) node.style.rotate = `${angle}deg`;
+      grid.append(node);
+      return node;
+    };
+    const plates = [0, 1, 2, 3, 4, 5].map((colour) => yardParts(put(`yard y${colour}`, hexYard(colour))));
+    HEX_TRACK.forEach((cell, i) => {
+      const colour = Math.floor(i / 13), start = i % 13 === 0, star = i % 13 === 8;
+      /* Cells face the middle, so the arrow on a start square points the way tokens travel. */
+      const node = put(`path${start ? ` l${colour} start` : ""}${star ? " star" : ""}`, cell, cell.angle + 180);
+      if (start) node.textContent = "➜";
+      if (star) node.textContent = "★";
+    });
+    for (let colour = 0; colour < 6; colour++) {
+      for (let j = 0; j < 5; j++) put(`path lane l${colour}`, armCell(colour, j, 0), armAngle(colour));
+    }
+    put("goal", { top: 50, left: 50 }).append(el("span", "", "★"));
+    return { grid, plates, arms: 6, tokens: new Map(), seen: new Map(), die: null };
+  }
 
   function buildLudo() {
     const grid = el("div", "ludo");
@@ -48,12 +108,7 @@
       return node;
     };
     const plates = YARDS.map(([r, c], colour) => {
-      const yard = at(r, c, `yard y${colour}`, 6, 6);
-      const base = el("div", "base");
-      for (let i = 0; i < 4; i++) base.append(el("i", "slot"));
-      const plate = el("span", "plate");
-      yard.append(base, plate);
-      return { yard, plate };
+      return yardParts(at(r, c, `yard y${colour}`, 6, 6));
     });
     TRACK.forEach(([r, c], i) => {
       const start = i % 13 === 0;
@@ -61,16 +116,19 @@
     });
     LANES.forEach(([[r, c], [dr, dc]], colour) => { for (let i = 0; i < 5; i++) at(r + dr * i, c + dc * i, `path lane l${colour}`); });
     at(6, 6, "goal", 3, 3).append(el("span", "", "★"));
-    return { grid, plates, tokens: new Map(), seen: new Map(), die: null };
+    return { grid, plates, arms: 4, tokens: new Map(), seen: new Map(), die: null };
   }
 
   function ludo(root, { state, legal, seat, onMove, memory, names }) {
-    const view = (memory.ludo ||= buildLudo());
+    const arms = state.tokens.length > 4 ? 6 : 4;
+    if (memory.ludo?.arms !== arms) memory.ludo = arms === 6 ? buildHexLudo() : buildLudo();
+    const view = memory.ludo;
+    const goal = arms * 13 + 4;
     view.plates.forEach(({ yard, plate }, colour) => {
       const owner = state.colors.indexOf(colour);
       yard.classList.toggle("empty-seat", owner < 0);
       yard.classList.toggle("turn", owner === state.turn && state.winner === null);
-      const home = owner < 0 ? 0 : state.tokens[owner].filter((p) => p === 56).length;
+      const home = owner < 0 ? 0 : state.tokens[owner].filter((p) => p === goal).length;
       plate.textContent = owner < 0 ? "" : `${names?.[owner] ?? COLOURS[colour]} · ${home}/4`;
     });
     const stacks = new Map();
@@ -87,7 +145,7 @@
         view.tokens.set(id, token);
         view.grid.append(token);
       }
-      const spot = centre(colour, progress, index);
+      const spot = centre(colour, progress, index, arms);
       const key = `${spot.top},${spot.left}`;
       const stack = stacks.get(key) || 0;
       stacks.set(key, stack + 1);
@@ -95,9 +153,9 @@
       /* Hop square by square along the route actually travelled. */
       if (previous !== undefined && previous !== progress && !still()) {
         const route = [];
-        if (progress > previous) for (let p = Math.max(previous, 0); p <= progress; p++) route.push(centre(colour, p, index));
-        else route.push(centre(colour, previous, index), spot);
-        if (previous < 0) route.unshift(centre(colour, previous, index));
+        if (progress > previous) for (let p = Math.max(previous, 0); p <= progress; p++) route.push(centre(colour, p, index, arms));
+        else route.push(centre(colour, previous, index, arms), spot);
+        if (previous < 0) route.unshift(centre(colour, previous, index, arms));
         const frames = route.flatMap((c, i) => {
           const frame = { top: `${c.top}%`, left: `${c.left}%`, scale: 1 };
           return i < route.length - 1 ? [frame, { top: `${(c.top + route[i + 1].top) / 2}%`, left: `${(c.left + route[i + 1].left) / 2}%`, scale: 1.45 }] : [frame];
@@ -120,8 +178,9 @@
       token.classList.toggle("shared", shared && !inYard);
       if (shared && !inYard) {
         const [top, left] = key.split(",").map(Number);
-        token.style.top = `${top + (Math.floor((Number(stack) % 4) / 2) ? 1.3 : -1.3)}%`;
-        token.style.left = `${left + (Number(stack) % 2 ? 1.5 : -1.5)}%`;
+        const nudge = arms === 6 ? 0.75 : 1;
+        token.style.top = `${top + (Math.floor((Number(stack) % 4) / 2) ? 1.3 : -1.3) * nudge}%`;
+        token.style.left = `${left + (Number(stack) % 2 ? 1.5 : -1.5) * nudge}%`;
       }
     });
     view.tokens.forEach((token, id) => { if (!live.has(id)) { token.remove(); view.tokens.delete(id); view.seen.delete(id); } });
@@ -265,6 +324,8 @@
       renderers[game](root, { ...model, memory });
       /* Redraws of the same position (selection, presence) compare equal and animate nothing. */
       BQBoardFx(root, game, memory.seen, model.state);
+      const event = window.BQSfx?.turnEvent(memory.seen, model.state, model.viewer);
+      if (event) BQSfx.play(game, event);
       memory.seen = model.state;
     };
     memory.redraw = () => draw(model);

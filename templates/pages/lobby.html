@@ -1,16 +1,16 @@
 {% extends "layouts/base.html" %}
-{% block title %}Play Online{% endblock %}
+{% block title %}Play with friends{% endblock %}
 {% block scripts %}
 <template data-lib="/static/js/mp/socket.js"></template>
 <template data-run="/static/js/mp/lobby.js"></template>
 {% endblock %}
 {% block content %}
 <div class="row between wrap">
-  <h1>Play Online</h1>
+  <div class="row" data-page-head><a class="btn back-btn" href="/play" aria-label="Back to Play" title="Back to Play"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a><h1>Play with friends</h1></div>
   <div class="row wrap">
     <span class="badge" data-network>Connecting…</span>
     <label class="check"><input type="checkbox" data-hidden> Appear offline</label>
-    <a class="btn" href="/offline">Play offline</a>
+    <a class="btn" href="/offline?with=friends">Same device</a>
   </div>
 </div>
 <div class="grid grid-4 mp-games">
@@ -22,7 +22,7 @@
         <h3>{{ g.1 }}</h3>
         {% if g.2 > 2 %}
         <label class="mp-meta small muted">2 to {{ g.2 }} players · Seats
-          <select class="input" title="Seats for a private table"><option>2</option><option>3</option><option selected>4</option></select>
+          <select class="input" title="Seats for a private table">{% for n in 2..=g.2 %}<option{% if n == 4 %} selected{% endif %}>{{ n }}</option>{% endfor %}</select>
         </label>
         {% else %}
         <p class="mp-meta small muted">2 players</p>
@@ -47,11 +47,14 @@
   </section>
   <section class="stack">
     <div class="card"><h2>Online now (<span data-count>0</span>)</h2><div class="row wrap" data-online></div></div>
-    <div class="card chat">
-      <h2>Lobby chat</h2>
-      <ul class="chat-log" data-chat aria-live="polite"></ul>
-      <form class="row" data-chat-form><input class="input" name="text" maxlength="500" autocomplete="off" aria-label="Message" placeholder="Say hello"><button class="btn btn-primary send-btn" aria-label="Send" title="Send"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form>
-    </div>
+    <div class="card chat" data-me="{% if let Some(n) = ctx.user %}{{ n }}{% endif %}">
+        <div class="chat-head"><h2>Lobby chat</h2><p class="small muted">Everyone online can read this</p></div>
+        <div class="chat-scroll">
+          <ul class="chat-log" data-chat aria-live="polite" tabindex="0" aria-label="Messages"></ul>
+          <button class="chat-jump" type="button" data-chat-jump hidden></button>
+        </div>
+        <form class="chat-composer" data-chat-form><input class="chat-input" name="text" maxlength="500" autocomplete="off" aria-label="Message" placeholder="Say hello"><span class="chat-count" data-chat-count hidden></span><button class="btn btn-primary send-btn" aria-label="Send" title="Send" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form>
+      </div>
   </section>
 </div>
 {% endblock %}

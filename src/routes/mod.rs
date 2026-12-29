@@ -39,7 +39,8 @@ pub async fn not_found() -> AppError {
 pub fn router() -> Router<AppState> {
     Router::new()
         .route("/", get(dashboard::home))
-        .route("/play", get(multiplayer::lobby))
+        .route("/play", get(multiplayer::play))
+        .route("/play/friends", get(multiplayer::lobby))
         .route("/play/{id}", get(multiplayer::table))
         .route("/ws", get(multiplayer::websocket))
         .route("/dashboard", get(dashboard::dashboard))

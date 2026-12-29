@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Offline Play · BrainQuest</title>
+  <title>Play · BrainQuest</title>
   <link rel="icon" href="/static/icons/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/css/app.css">
   <link rel="stylesheet" href="/static/css/multiplayer.css">
   <script src="/static/js/boot.js"></script>
+  <script src="/static/js/sfx.js" defer></script>
   <script src="/static/js/mp/rules.js" defer></script>
   <script src="/static/js/mp/chessboard.js" defer></script>
   <script src="/static/js/mp/boardfx.js" defer></script>
@@ -18,17 +19,27 @@
   <main class="page">
     <div class="row between wrap">
       <a class="brand" href="/"><img src="/static/icons/logo.svg" alt="" width="32" height="32"> BrainQuest</a>
-      <div class="row"><span class="badge" id="network">Online</span><a class="btn" href="/play">Play online</a></div>
+      <div class="row"><span class="badge" id="network">Online</span><button class="btn btn-ghost sound-btn" type="button" data-sound aria-pressed="false" aria-label="Mute game sounds" title="Mute game sounds"><svg class="nav-icon sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><svg class="nav-icon sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><a class="btn" href="/play/friends">Play with friends</a></div>
     </div>
     <div class="row wrap">
-      <a class="btn back-btn" href="/" id="back" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
-      <h1>Offline play: <span id="title">Chess</span></h1>
+      <a class="btn back-btn" href="/play" id="back" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+      <h1 id="title">Play with computer</h1>
     </div>
-    <section class="card stack">
+    <div class="grid grid-4 mp-games" id="picker">
+      <article class="card mp-game mp-chess" data-game="chess"><div class="mp-head"><img src="/static/icons/chess.svg" alt="" width="56" height="56"><div class="mp-info"><h3>Chess</h3><p class="mp-meta small muted">2 players</p></div></div><div class="mp-actions"><button class="btn btn-primary" type="button" data-mode="computer">Vs computer</button><button class="btn" type="button" data-mode="local">Same device</button></div></article>
+      <article class="card mp-game mp-ludo" data-game="ludo"><div class="mp-head"><img src="/static/icons/ludo.svg" alt="" width="56" height="56"><div class="mp-info"><h3>Ludo</h3><label class="mp-meta small muted">2 to 6 players · Players <select class="input" title="Number of players"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label></div></div><div class="mp-actions"><button class="btn btn-primary" type="button" data-mode="computer">Vs computer</button><button class="btn" type="button" data-mode="local">Same device</button></div></article>
+      <article class="card mp-game mp-checkers" data-game="checkers"><div class="mp-head"><img src="/static/icons/checkers.svg" alt="" width="56" height="56"><div class="mp-info"><h3>Checkers</h3><p class="mp-meta small muted">2 players</p></div></div><div class="mp-actions"><button class="btn btn-primary" type="button" data-mode="computer">Vs computer</button><button class="btn" type="button" data-mode="local">Same device</button></div></article>
+      <article class="card mp-game mp-reversi" data-game="reversi"><div class="mp-head"><img src="/static/icons/reversi.svg" alt="" width="56" height="56"><div class="mp-info"><h3>Reversi</h3><p class="mp-meta small muted">2 players</p></div></div><div class="mp-actions"><button class="btn btn-primary" type="button" data-mode="computer">Vs computer</button><button class="btn" type="button" data-mode="local">Same device</button></div></article>
+      <article class="card mp-game mp-dots" data-game="dots"><div class="mp-head"><img src="/static/icons/dots.svg" alt="" width="56" height="56"><div class="mp-info"><h3>Dots and Boxes</h3><label class="mp-meta small muted">2 to 4 players · Players <select class="input" title="Number of players"><option>2</option><option>3</option><option>4</option></select></label></div></div><div class="mp-actions"><button class="btn btn-primary" type="button" data-mode="computer">Vs computer</button><button class="btn" type="button" data-mode="local">Same device</button></div></article>
+      <article class="card mp-game mp-gomoku" data-game="gomoku"><div class="mp-head"><img src="/static/icons/gomoku.svg" alt="" width="56" height="56"><div class="mp-info"><h3>Gomoku</h3><p class="mp-meta small muted">2 players</p></div></div><div class="mp-actions"><button class="btn btn-primary" type="button" data-mode="computer">Vs computer</button><button class="btn" type="button" data-mode="local">Same device</button></div></article>
+      <article class="card mp-game mp-four" data-game="four"><div class="mp-head"><img src="/static/icons/four.svg" alt="" width="56" height="56"><div class="mp-info"><h3>Four in a Row</h3><p class="mp-meta small muted">2 players</p></div></div><div class="mp-actions"><button class="btn btn-primary" type="button" data-mode="computer">Vs computer</button><button class="btn" type="button" data-mode="local">Same device</button></div></article>
+      <article class="card mp-game mp-tictactoe" data-game="tictactoe"><div class="mp-head"><img src="/static/icons/tictactoe.svg" alt="" width="56" height="56"><div class="mp-info"><h3>Tic-Tac-Toe</h3><p class="mp-meta small muted">2 players</p></div></div><div class="mp-actions"><button class="btn btn-primary" type="button" data-mode="computer">Vs computer</button><button class="btn" type="button" data-mode="local">Same device</button></div></article>
+    </div>
+    <section class="card stack" id="play" hidden>
       <div class="row center wrap setup-row">
         <label class="field">Game<select class="input" id="game"><option value="chess">Chess</option><option value="ludo">Ludo</option><option value="checkers">Checkers</option><option value="reversi">Reversi</option><option value="dots">Dots and Boxes</option><option value="gomoku">Gomoku</option><option value="four">Four in a Row</option><option value="tictactoe">Tic-Tac-Toe</option></select></label>
         <label class="field">Opponent<select class="input" id="mode"><option value="computer">Computer</option><option value="local">Same device</option></select></label>
-        <label class="field" id="seats-field" hidden>Players<select class="input" id="seats"><option>2</option><option>3</option><option>4</option></select></label>
+        <label class="field" id="seats-field" hidden>Players<select class="input" id="seats"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
         <button class="btn btn-primary" type="button" id="reset">Reset</button>
       </div>
       <p class="status center" id="status" role="status"></p>

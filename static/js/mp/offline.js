@@ -18,6 +18,7 @@
       state,
       legal: busy ? [] : rules.legal(state),
       seat: mode === "computer" || game === "chess" || game === "checkers" ? 0 : state.turn,
+      viewer: mode === "computer" ? 0 : undefined,
       names: Array.from({ length: seats }, (_, i) => who(i)),
       onMove: move,
     });
@@ -35,6 +36,9 @@
   const begin = (fresh) => {
     game = $("#game").value;
     mode = $("#mode").value;
+    const most = game === "ludo" ? 6 : 4;
+    for (const option of $("#seats").options) option.hidden = option.disabled = Number(option.value) > most;
+    if (Number($("#seats").value) > most) $("#seats").value = String(most);
     seats = many.includes(game) ? Number($("#seats").value) : 2;
     $("#seats-field").hidden = !many.includes(game);
     state = (!fresh && restore()) || BQRules[game].start(seats);
@@ -43,13 +47,56 @@
     render();
   };
 
-  for (const id of ["#game", "#mode", "#seats"]) $(id).addEventListener("change", () => begin(false));
+  /* Each card has one Play button: against the computer, or ?with=friends for two people on this device. */
+  const friends = new URLSearchParams(location.search).get("with") === "friends";
+  const heading = friends ? "Play on this device" : "Play with computer";
+  document.title = `${heading} · BrainQuest`;
+  for (const button of document.querySelectorAll("#picker [data-mode]")) {
+    if (button.dataset.mode !== (friends ? "local" : "computer")) button.remove();
+    else Object.assign(button, { textContent: "Play", className: "btn btn-primary" });
+  }
+
+  /* The address picks the screen: no game after # shows the cards, #chess opens that board. */
+  let picked = false;
+  const show = () => {
+    const wanted = location.hash.slice(1);
+    const open = Object.hasOwn(titles, wanted);
+    $("#picker").hidden = open;
+    $("#play").hidden = !open;
+    clearTimeout(timer);
+    if (!open) {
+      $("#title").textContent = heading;
+      picked = true;
+      return;
+    }
+    $("#game").value = wanted;
+    begin(false);
+  };
+  window.addEventListener("hashchange", show);
+  /* A card button carries the choices into the board's own controls, then opens it. */
+  $("#picker").addEventListener("click", (e) => {
+    const button = e.target.closest("[data-mode]");
+    if (!button) return;
+    const card = button.closest("[data-game]");
+    $("#mode").value = button.dataset.mode;
+    const players = card.querySelector("select");
+    if (players) $("#seats").value = players.value;
+    location.hash = card.dataset.game;
+  });
+
+  $("#game").addEventListener("change", () => {
+    history.replaceState(history.state, "", `#${$("#game").value}`);
+    begin(false);
+  });
+  for (const id of ["#mode", "#seats"]) $(id).addEventListener("change", () => begin(false));
   $("#reset").addEventListener("click", () => begin(true));
-  /* Back returns to the previous screen; opened directly, it goes to the home page. */
+  /* Back goes from a board to the cards. From the cards the link itself leads to Play. */
   $("#back").addEventListener("click", (e) => {
-    if (history.length < 2) return;
+    if ($("#play").hidden) return;
     e.preventDefault();
-    history.back();
+    if (picked) return history.back();
+    history.replaceState(history.state, "", location.pathname + location.search);
+    show();
   });
   const network = () => {
     $("#network").textContent = navigator.onLine ? "Online" : "Offline";
@@ -58,8 +105,6 @@
   window.addEventListener("online", network);
   window.addEventListener("offline", network);
   network();
-  const wanted = location.hash.slice(1);
-  if (titles[wanted]) $("#game").value = wanted;
-  begin(false);
+  show();
   navigator.serviceWorker?.register("/sw.js").catch(() => {});
 })();

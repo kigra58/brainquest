@@ -9,7 +9,7 @@ const tricky = { ...rules.chess.start(), board: "r...k..rp.ppqpb.bn..pnp....PN..
 assert.deepStrictEqual([1, 2].map((d) => perft(tricky, d)), [48, 2039]);
 
 // Computer against computer must only ever produce legal positions and reach an end or a cap.
-for (const [name, seats] of [["four", 2], ["tictactoe", 2], ["ludo", 2], ["ludo", 4], ["chess", 2], ["gomoku", 2], ["checkers", 2], ["reversi", 2], ["dots", 2], ["dots", 4]]) {
+for (const [name, seats] of [["four", 2], ["tictactoe", 2], ["ludo", 2], ["ludo", 4], ["ludo", 5], ["ludo", 6], ["chess", 2], ["gomoku", 2], ["checkers", 2], ["reversi", 2], ["dots", 2], ["dots", 4]]) {
   const game = rules[name];
   let state = game.start(seats);
   const limit = name === "chess" ? 60 : 5000;

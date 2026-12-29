@@ -6,7 +6,11 @@
   const apply = (theme) => {
     bqTheme(theme);
     const button = document.querySelector("[data-theme-toggle]");
-    if (button) button.textContent = `Theme: ${theme}`;
+    if (button) {
+      button.dataset.choice = theme;
+      button.title = `Theme: ${theme}`;
+      button.setAttribute("aria-label", button.title);
+    }
     const radio = document.querySelector(`input[name="theme"][value="${theme}"]`);
     if (radio) radio.checked = true;
   };
