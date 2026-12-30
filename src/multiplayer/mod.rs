@@ -8,4 +8,5 @@ pub mod ludo;
 pub mod reversi;
 pub mod rules;
 pub mod service;
+pub mod social;
 pub mod socket;

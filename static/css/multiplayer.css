@@ -256,10 +256,22 @@
 .chat-count { flex: none; color: var(--muted); font-size: var(--text-xs); }
 .emoji-toggle { flex: none; width: 2.5rem; height: 2.5rem; border: 0; border-radius: 50%; background: none; font-size: var(--text-lg); cursor: pointer; }
 .emoji-toggle:hover, .emoji-toggle[aria-expanded="true"] { background: var(--surface-2); }
-.emoji-picker { position: absolute; bottom: calc(100% + var(--space-2)); left: 0; z-index: 5; display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; width: min(100%, 320px); max-height: 200px; overflow-y: auto; padding: var(--space-2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: 0 10px 30px rgb(0 0 0 / .25); }
+.emoji-picker { position: absolute; bottom: calc(100% + var(--space-2)); left: 0; z-index: 5; display: flex; flex-direction: column; gap: var(--space-2); width: min(100%, 340px); padding: var(--space-3); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 18px 48px rgb(0 0 0 / .28); transform-origin: bottom left; animation: emoji-in 160ms ease-out; }
 .emoji-picker[hidden] { display: none; }
-.emoji-picker button { border: 0; background: none; padding: 4px 0; font-size: 1.25rem; line-height: 1.4; border-radius: 6px; cursor: pointer; }
-.emoji-picker button:hover, .emoji-picker button:focus-visible { background: var(--surface-2); }
+.emoji-search { width: 100%; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: 999px; background: var(--bg); color: var(--text); font: inherit; font-size: var(--text-sm); }
+.emoji-tabs { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); }
+.emoji-tabs button { flex: 1; padding: var(--space-1) 0; border: 0; border-bottom: 3px solid transparent; background: none; font-size: 1.15rem; cursor: pointer; filter: grayscale(1); opacity: .6; }
+.emoji-tabs button:hover { opacity: 1; }
+.emoji-tabs button[aria-pressed="true"] { border-bottom-color: var(--primary); filter: none; opacity: 1; }
+.emoji-heading { margin: 0; color: var(--muted); font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.emoji-grid { display: grid; grid-template-columns: repeat(7, 1fr); align-content: start; gap: 2px; height: 190px; overflow-y: auto; scrollbar-width: thin; }
+.emoji-grid button { aspect-ratio: 1; border: 0; border-radius: 12px; background: none; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 1.6rem; line-height: 1; cursor: pointer; transition: transform 160ms cubic-bezier(.3, 1.8, .5, 1), background var(--speed); }
+.emoji-grid button:hover, .emoji-grid button:focus-visible { background: color-mix(in srgb, var(--primary) 14%, transparent); transform: scale(1.3); }
+.emoji-grid button:active { transform: scale(.9); }
+.chat-bubble.is-jumbo, .is-mine .chat-bubble.is-jumbo { padding: 0; background: none; font-size: 2.6rem; line-height: 1.25; animation: emoji-pop 420ms cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes emoji-in { from { opacity: 0; transform: translateY(6px) scale(.95); } }
+@keyframes emoji-pop { from { transform: scale(.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .emoji-picker, .chat-bubble.is-jumbo { animation: none; } .emoji-grid button { transition: none; } }
 .typing { min-height: 1.5rem; margin: 0; }
 .typing.on::after { content: "..."; display: inline-block; width: 1.5em; overflow: hidden; vertical-align: bottom; white-space: nowrap; animation: typing-dots 1.2s steps(4) infinite; }
 @keyframes typing-dots { from { width: 0; } to { width: 1.5em; } }
@@ -344,3 +356,38 @@
 .mp-board { position: relative; }
 .win-banner { position: absolute; top: 40%; left: 50%; translate: -50% -50%; z-index: 5; display: grid; justify-items: center; gap: var(--space-2); max-width: 90%; padding: var(--space-4) var(--space-6); border: 3px solid var(--warning); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); box-shadow: 0 20px 50px rgb(0 0 0 / .45); overflow-wrap: anywhere; cursor: pointer; }
 .win-banner span { font-size: 3rem; line-height: 1; } .win-banner strong { font-size: 1.6rem; }
+
+/* A checkbox drawn as an on/off switch. */
+input[type="checkbox"].switch { appearance: none; position: relative; flex: none; width: 2.5rem; height: 1.4rem; margin: 0; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); cursor: pointer; transition: background var(--speed); }
+input[type="checkbox"].switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: calc(1.4rem - 6px); height: calc(1.4rem - 6px); border-radius: 50%; background: var(--muted); transition: translate var(--speed), background var(--speed); }
+input[type="checkbox"].switch:checked { border-color: var(--primary); background: var(--primary); }
+input[type="checkbox"].switch:checked::after { translate: 1.1rem 0; background: var(--on-primary); }
+input[type="checkbox"].switch:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Friends and notifications panel. */
+.count-badge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--radius-pill); background: var(--danger); color: #fff; font-size: 10px; font-weight: 800; line-height: 16px; text-align: center; }
+.count-badge.is-online { background: var(--success); color: #03141c; }
+.people-btn, .bell-btn { position: relative; }
+button.nav-link { width: 100%; border: 0; background: none; font: inherit; cursor: pointer; text-align: left; }
+.social { position: fixed; z-index: var(--z-tooltip); top: 0; right: 0; bottom: 0; width: min(100%, 420px); display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--border); box-shadow: var(--shadow-lg); }
+.social[hidden], .count-badge[hidden] { display: none; }
+.social-head { display: flex; justify-content: space-between; gap: var(--space-2); padding: var(--space-3); border-bottom: 1px solid var(--border); }
+.social-tabs { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.social [aria-pressed="true"] { background: var(--surface-2); color: var(--primary); }
+.social-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-3); }
+.social-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.social-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.social-row.is-unread { border-left: 3px solid var(--primary); }
+.social-who { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.social-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.social-row.is-friend .social-actions { width: 100%; }
+.social-actions select { width: auto; flex: 1; min-width: 96px; }
+.social-chat { height: 100%; display: flex; flex-direction: column; gap: var(--space-3); }
+.social-log { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.social-log li { display: grid; justify-items: start; max-width: 85%; }
+.social-log li.is-mine { align-self: flex-end; justify-items: end; }
+.social-log .chat-bubble { overflow-wrap: anywhere; }
+.social-composer { display: flex; gap: var(--space-2); }
+.social-composer input { flex: 1; min-width: 0; }
+.call-ask { margin: auto; width: min(92vw, 360px); text-align: center; color: var(--text); }
+.call-ask:not([open]) { display: none; }

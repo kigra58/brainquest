@@ -26,6 +26,11 @@
         </a>
       </div>
     </details>
+    {% if ctx.user.is_some() %}
+    <button class="nav-link" type="button" data-social="friends" title="Friends">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-4 3.4-5.5 6.5-5.5s5.7 1.5 6.5 5.5M19 8v6M16 11h6"/></svg><span class="nav-text">Friends</span>
+    </button>
+    {% endif %}
     <a class="nav-link{% if ctx.active == "daily" %} is-active{% endif %}" href="/daily-challenge" title="Daily Challenge">
       <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v14H5zM5 10h14M9 4v4M15 4v4M9 15l2 2 4-4"/></svg><span class="nav-text">Daily Challenge</span>
     </a>

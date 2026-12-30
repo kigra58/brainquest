@@ -8,7 +8,7 @@ use tokio::sync::mpsc;
 /// Messages a slow client may have waiting before new ones are dropped.
 const BACKLOG: usize = 256;
 /// Tabs one account may keep connected.
-const MAX_CONNECTIONS: usize = 6;
+const MAX_CONNECTIONS: usize = 18;
 
 /// What a connection is looking at.
 #[derive(Clone, PartialEq, Debug)]
@@ -16,6 +16,9 @@ pub enum Room {
     None,
     Lobby,
     Match(String),
+    /// The friends and notifications panel, open on every page.
+    Social,
+    Call(String),
 }
 
 struct Connection {
@@ -87,6 +90,23 @@ impl Hub {
 
     pub fn is_online(&self, user: i64) -> bool {
         self.lock().peers.get(&user).is_some_and(|p| !p.hidden)
+    }
+
+    pub fn is_connected(&self, user: i64) -> bool {
+        self.lock().peers.contains_key(&user)
+    }
+
+    /// Visible players with their ids, sorted by name.
+    pub fn visible(&self) -> Vec<(i64, String)> {
+        let mut people: Vec<(i64, String)> = self
+            .lock()
+            .peers
+            .iter()
+            .filter(|(_, p)| !p.hidden)
+            .map(|(&id, p)| (id, p.name.clone()))
+            .collect();
+        people.sort_unstable_by(|a, b| a.1.cmp(&b.1));
+        people
     }
 
     /// Display names of visible players.

@@ -1,5 +1,5 @@
 //! The WebSocket protocol: small JSON messages in both directions.
-use super::{hub::Room, service};
+use super::{hub::Room, service, social};
 use crate::{
     app::AppState,
     errors::{AppError, AppResult},
@@ -74,6 +74,82 @@ enum Incoming {
     Status {
         hidden: bool,
     },
+    /// Subscribes this connection to friends, presence and notifications.
+    Social,
+    FriendRequest {
+        to: i64,
+    },
+    FriendRespond {
+        from: i64,
+        accept: bool,
+    },
+    Unfriend {
+        user: i64,
+    },
+    Messages {
+        with: i64,
+    },
+    Message {
+        to: i64,
+        text: String,
+    },
+    Invite {
+        to: i64,
+        game: String,
+    },
+    Notifications,
+    ReadNotifications {
+        category: Option<String>,
+    },
+    CallHistory,
+    Call {
+        to: i64,
+        kind: String,
+    },
+    CallAnswer {
+        call: String,
+        accept: bool,
+    },
+    CallEnd {
+        call: String,
+    },
+    WatchCall {
+        call: String,
+    },
+    CallSignal {
+        call: String,
+        to: i64,
+        data: Value,
+    },
+}
+
+async fn push_social(state: &AppState, user: i64) {
+    if let Ok(data) = social::snapshot(&state.pool, &state.hub, user).await {
+        let msg = json!({"type": "social", "data": data}).to_string();
+        state.hub.send_in(user, &Room::Social, &msg);
+    }
+}
+
+/// Sends a saved notification to its owner and refreshes their counts.
+async fn deliver(state: &AppState, user: i64, notice: Option<social::Notification>) {
+    if let Some(item) = notice {
+        let msg = json!({"type": "notify", "item": item}).to_string();
+        state.hub.send_in(user, &Room::Social, &msg);
+    }
+    push_social(state, user).await;
+}
+
+/// Ends a call and tells the other side.
+async fn hang_up(state: &AppState, user: i64, call: &str) -> AppResult<()> {
+    if let Some((other, status, notice)) = social::end(&state.pool, user, call).await? {
+        let msg = json!({"type": "call_state", "call": call, "status": status}).to_string();
+        for person in [user, other] {
+            state.hub.send_in(person, &Room::Social, &msg);
+        }
+        state.hub.send_in(other, &Room::Call(call.to_string()), &json!({"type": "gone"}).to_string());
+        deliver(state, other, notice).await;
+    }
+    Ok(())
 }
 
 async fn push_lobby(state: &AppState) {
@@ -102,6 +178,9 @@ async fn push_match(state: &AppState, id: &str) {
 /// Presence changed, so anything showing online players is refreshed.
 async fn push_presence(state: &AppState, user: i64) {
     push_lobby(state).await;
+    for watcher in state.hub.watchers(&Room::Social) {
+        push_social(state, watcher).await;
+    }
     let ids: Vec<String> = sqlx::query_scalar(
         "SELECT p.match_id FROM match_players p JOIN matches m ON m.id = p.match_id \
          WHERE p.user_id = ? AND m.status <> 'done'",
@@ -205,6 +284,94 @@ async fn handle(state: &AppState, user: &User, conn: u64, message: Incoming) -> 
             hub.set_hidden(user.id, hidden);
             push_presence(state, user.id).await;
         }
+        Incoming::Social => {
+            hub.enter(user.id, conn, Room::Social);
+            let data = social::snapshot(&state.pool, hub, user.id).await?;
+            hub.send_to(user.id, conn, &json!({"type": "social", "data": data}).to_string());
+        }
+        Incoming::FriendRequest { to } => {
+            let notice = social::request(&state.pool, user.id, to).await?;
+            deliver(state, to, notice).await;
+            push_social(state, user.id).await;
+        }
+        Incoming::FriendRespond { from, accept } => {
+            let notice = social::respond(&state.pool, user.id, from, accept).await?;
+            deliver(state, from, notice).await;
+            push_social(state, user.id).await;
+        }
+        Incoming::Unfriend { user: other } => {
+            social::unfriend(&state.pool, user.id, other).await?;
+            push_social(state, other).await;
+            push_social(state, user.id).await;
+        }
+        Incoming::Messages { with } => {
+            let lines = social::messages(&state.pool, user.id, with).await?;
+            let msg = json!({"type": "messages", "with": with, "lines": lines});
+            hub.send_to(user.id, conn, &msg.to_string());
+            push_social(state, user.id).await;
+        }
+        Incoming::Message { to, text } => {
+            let (line, notice) = social::send_message(&state.pool, user.id, to, &text).await?;
+            for (person, with) in [(user.id, to), (to, user.id)] {
+                let msg = json!({"type": "message", "with": with, "line": line}).to_string();
+                hub.send_in(person, &Room::Social, &msg);
+            }
+            deliver(state, to, Some(notice)).await;
+        }
+        Incoming::Invite { to, game } => {
+            let (id, notice) = social::invite(&state.pool, user.id, to, &game).await?;
+            go(&id);
+            deliver(state, to, Some(notice)).await;
+        }
+        Incoming::Notifications => {
+            let items = social::notifications(&state.pool, user.id).await?;
+            let msg = json!({"type": "notifications", "items": items});
+            hub.send_to(user.id, conn, &msg.to_string());
+        }
+        Incoming::ReadNotifications { category } => {
+            social::mark_read(&state.pool, user.id, category.as_deref()).await?;
+            push_social(state, user.id).await;
+        }
+        Incoming::CallHistory => {
+            let items = social::call_history(&state.pool, user.id).await?;
+            hub.send_to(user.id, conn, &json!({"type": "calls", "items": items}).to_string());
+        }
+        Incoming::Call { to, kind } => {
+            let (call, missed) = social::call(&state.pool, hub, user.id, to, &kind).await?;
+            let status = if missed.is_some() { "unavailable" } else { "ringing" };
+            let msg = json!({"type": "calling", "call": call, "status": status});
+            hub.send_to(user.id, conn, &msg.to_string());
+            if missed.is_some() {
+                deliver(state, to, missed).await;
+            } else {
+                let ring = json!({"type": "ring", "call": call, "from": user.id,
+                                  "name": user.username, "kind": kind});
+                hub.send_in(to, &Room::Social, &ring.to_string());
+            }
+        }
+        Incoming::CallAnswer { call, accept } => {
+            let caller = social::answer(&state.pool, user.id, &call, accept).await?;
+            let status = if accept { "answered" } else { "declined" };
+            let msg = json!({"type": "call_state", "call": call, "status": status}).to_string();
+            // Every tab of both people hears it, so other tabs stop ringing.
+            for person in [caller, user.id] {
+                hub.send_in(person, &Room::Social, &msg);
+            }
+        }
+        Incoming::CallEnd { call } => hang_up(state, user.id, &call).await?,
+        Incoming::WatchCall { call } => match social::call_room(&state.pool, user.id, &call).await {
+            Ok(mut data) => {
+                data["ice"] = state.config.ice();
+                hub.enter(user.id, conn, Room::Call(call));
+                hub.send_to(user.id, conn, &json!({"type": "call_room", "data": data}).to_string());
+            }
+            Err(_) => hub.send_to(user.id, conn, &json!({"type": "gone"}).to_string()),
+        },
+        Incoming::CallSignal { call, to, data } => {
+            social::check_signal(&state.pool, user.id, to, &call).await?;
+            let msg = json!({"type": "signal", "from": user.id, "name": user.username, "data": data});
+            hub.send_in(to, &Room::Call(call), &msg.to_string());
+        }
     }
     Ok(())
 }
@@ -240,7 +407,7 @@ pub async fn run(mut socket: WebSocket, state: AppState, user: User, session_tok
                     (window, count, signals) = (tokio::time::Instant::now(), 0, 0);
                 }
                 let message = serde_json::from_str::<Incoming>(&text);
-                let over = if matches!(message, Ok(Incoming::Signal { .. })) {
+                let over = if matches!(message, Ok(Incoming::Signal { .. } | Incoming::CallSignal { .. })) {
                     signals += 1;
                     signals > SIGNAL_RATE
                 } else {
@@ -268,5 +435,12 @@ pub async fn run(mut socket: WebSocket, state: AppState, user: User, session_tok
         }
     }
     state.hub.disconnect(user.id, conn);
+    if !state.hub.is_connected(user.id) {
+        for call in social::open_calls(&state.pool, user.id).await.unwrap_or_default() {
+            if let Err(e) = hang_up(&state, user.id, &call).await {
+                tracing::error!(%e, "could not close a call");
+            }
+        }
+    }
     push_presence(&state, user.id).await;
 }

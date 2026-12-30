@@ -5,14 +5,13 @@
 <template data-lib="/static/js/mp/chessboard.js"></template>
 <template data-lib="/static/js/mp/boardfx.js"></template>
 <template data-lib="/static/js/mp/boards.js"></template>
-<template data-lib="/static/js/mp/call.js"></template>
 <template data-run="/static/js/mp/table.js"></template>
 {% endblock %}
 {% block content %}
 <div data-table="{{ id }}" data-ice="{{ ice }}" class="stack">
   <div class="row between wrap">
     <div class="row" data-page-head><a class="btn back-btn" href="/play/friends" aria-label="Back to lobby" title="Back to lobby"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a><h1>{{ name }}</h1></div>
-    <div class="row wrap"><span class="badge" data-network>Connecting…</span><label class="check"><input type="checkbox" data-hidden> Appear offline</label></div>
+    <div class="row wrap"><span class="badge" data-network>Connecting…</span><label class="check" title="Appear offline"><input class="switch" type="checkbox" role="switch" aria-label="Appear offline" data-hidden></label></div>
   </div>
   <div class="table-layout">
     <section class="card stack">

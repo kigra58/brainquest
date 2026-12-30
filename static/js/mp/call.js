@@ -13,7 +13,7 @@ window.BQCall = (() => {
   let dock = null;
   let joining = false;
 
-  const mine = () => !!call && page?.matchId === call.matchId;
+  const mine = () => !!call && !!page && page.matchId === call.matchId; // never true for a friend call
 
   const tile = (id, name, media, muted) => {
     let box = tiles.querySelector(`[data-peer="${id}"]`);
@@ -46,7 +46,7 @@ window.BQCall = (() => {
   const makeDock = () => {
     const box = make("aside", { className: "call-dock card stack", hidden: true });
     box.setAttribute("aria-label", "Call in progress");
-    box.innerHTML = `<div class="row between"><a class="btn btn-ghost" data-back>Back to game</a><div class="row">
+    box.innerHTML = `<div class="row between"><a class="btn btn-ghost" data-back>Back to game</a><strong data-with></strong><div class="row">
       <button class="btn call-btn" type="button" data-mute aria-pressed="false">${svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>', "mic-on")}${svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8M3 3l18 18"/>', "mic-off")}</button>
       <button class="btn btn-danger call-btn" type="button" data-end aria-label="Leave call" title="Leave call">${svg('<path d="M3 15.5c-.6-.6-.6-3 1-4.3C6.2 9.4 9 8.5 12 8.5s5.8.9 8 2.7c1.6 1.3 1.6 3.7 1 4.3l-1.5 1.5-4-1.5v-2.8a12 12 0 0 0-7 0v2.8l-4 1.5z"/>')}</button>
     </div></div>`;
@@ -68,7 +68,10 @@ window.BQCall = (() => {
     if (dock) {
       dock.hidden = !call || here;
       if (call) {
-        dock.querySelector("[data-back]").href = `/play/${call.matchId}`;
+        const back = dock.querySelector("[data-back]");
+        back.hidden = !!call.callId;
+        if (!call.callId) back.href = `/play/${call.matchId}`;
+        dock.querySelector("[data-with]").textContent = call.callId ? `Call with ${call.name}` : "";
         const mute = dock.querySelector("[data-mute]");
         mute.setAttribute("aria-pressed", muted);
         label(mute, muted ? "Unmute" : "Mute");
@@ -90,7 +93,10 @@ window.BQCall = (() => {
     paint();
   };
 
-  const signal = (to, data) => call?.send({ type: "signal", match: call.matchId, to, data });
+  /* A call is either at a game table or directly between two friends. */
+  const signal = (to, data) => call?.send(call.callId
+    ? { type: "callsignal", call: call.callId, to, data }
+    : { type: "signal", match: call.matchId, to, data });
 
   const drop = (id) => {
     call.peers.get(id)?.pc.close();
@@ -128,7 +134,9 @@ window.BQCall = (() => {
         return; // replaced while the offer was being made
       }
       signal(from, { description: peer.pc.localDescription });
-    } else if (data.kind === "leave") drop(from);
+    } else if (data.kind === "leave") {
+      if (call.callId) end(); else drop(from);
+    }
     else if (data.description?.type === "offer") {
       /* Both pressed Join at once, so both are offering. The lower player id keeps its offer. */
       if (call.peers.get(from)?.offering && call.me < from) return;
@@ -152,6 +160,7 @@ window.BQCall = (() => {
     if (!call) return;
     const done = call;
     done.players.forEach((p) => p.id !== done.me && signal(p.id, { kind: "leave" }));
+    if (done.callId) done.send({ type: "callend", call: done.callId });
     call = null;
     clearTimeout(done.retry);
     done.socket.close();
@@ -165,11 +174,14 @@ window.BQCall = (() => {
   /* The call listens on its own socket, so changing page does not cut it off from the table. */
   const open = (current) => {
     const socket = current.socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
-    socket.addEventListener("open", () => current.send({ type: "watch", match: current.matchId }));
+    socket.addEventListener("open", () => current.send(current.callId
+      ? { type: "watchcall", call: current.callId }
+      : { type: "watch", match: current.matchId }));
     socket.addEventListener("message", (e) => {
       if (call !== current) return;
       const msg = JSON.parse(e.data);
-      if (msg.type === "match") {
+      if (msg.type === "match" || msg.type === "call_room") {
+        if (msg.data.ice) current.ice = msg.data.ice;
         current.players = msg.data.players;
         current.me = msg.data.yourId;
         if (!current.announced) {
@@ -182,29 +194,42 @@ window.BQCall = (() => {
     socket.addEventListener("close", () => { if (call === current) current.retry = setTimeout(() => open(current), 2000); });
   };
 
-  const start = async ({ matchId, ice, root }) => {
-    if (joining) return;
-    if (!navigator.mediaDevices) return BQ.toast("Calls need HTTPS (or localhost).", "danger");
-    joining = true;
-    let stream;
+  /* Asks for the microphone, and the camera for video. Returns null when that is not possible. */
+  const media = async (video) => {
+    if (!navigator.mediaDevices) { BQ.toast("Calls need HTTPS (or localhost).", "danger"); return null; }
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: root.querySelector("[data-call-camera]").checked && { width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 24 } } });
+      return await navigator.mediaDevices.getUserMedia({ audio: true, video: video && { width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 24 } } });
     } catch {
-      return BQ.toast("The microphone or camera could not be used. Check the browser permission.", "danger");
-    } finally {
-      joining = false;
+      BQ.toast("The microphone or camera could not be used. Check the browser permission.", "danger");
+      return null;
     }
-    end(); // a call at another table
-    call = { matchId, ice, stream, peers: new Map(), players: [], me: null, announced: false };
+  };
+
+  const run = (target, stream) => {
+    end(); // a call somewhere else
+    call = { ...target, stream, peers: new Map(), players: [], me: null, announced: false };
     call.send = (message) => { if (call && call.socket.readyState === WebSocket.OPEN) call.socket.send(JSON.stringify(message)); };
     tile("me", "You", stream, true);
     open(call);
     paint();
   };
 
+  const start = async ({ matchId, ice, root }) => {
+    if (joining) return;
+    joining = true;
+    const stream = await media(root.querySelector("[data-call-camera]").checked);
+    joining = false;
+    if (stream) run({ matchId, ice }, stream);
+  };
+
   window.addEventListener("beforeunload", () => end());
 
   return {
+    media,
+    /* A call between two friends, once it has been answered. */
+    direct({ callId, name, stream }) { run({ callId, name, ice: [] }, stream); },
+    /* The other side hung up, or the call ended somewhere else. */
+    over(callId) { if (call?.callId === callId) end(); },
     /* Called by the table page each time it is shown. */
     attach({ matchId, ice, root }) {
       const here = page = { matchId, ice, root, slot: root.querySelector("[data-videos]") };

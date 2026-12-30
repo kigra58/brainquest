@@ -178,3 +178,90 @@ async fn six_players_all_chat_and_reach_each_other_for_a_call() {
         }
     }
 }
+
+#[tokio::test]
+async fn friends_chat_invite_and_call_and_strangers_cannot() {
+    let (addr, state) = server().await;
+    let (ada_id, ada_cookie, mut ada) = player(addr, &state, "ada").await;
+    let (bob_id, bob_cookie, mut bob) = player(addr, &state, "bob").await;
+    let (_, _, mut eve) = player(addr, &state, "eve").await;
+    for socket in [&mut ada, &mut bob, &mut eve] {
+        send(socket, json!({"type": "social"})).await;
+        until(socket, "social", |_| true).await;
+    }
+
+    // Before they are friends nothing personal gets through.
+    for message in [
+        json!({"type": "message", "to": bob_id, "text": "hi"}),
+        json!({"type": "messages", "with": bob_id}),
+        json!({"type": "call", "to": bob_id, "kind": "voice"}),
+        json!({"type": "invite", "to": bob_id, "game": "chess"}),
+    ] {
+        send(&mut ada, message).await;
+        until(&mut ada, "error", |_| true).await;
+    }
+
+    send(&mut ada, json!({"type": "friendrequest", "to": bob_id})).await;
+    let asked = until(&mut bob, "notify", |_| true).await;
+    assert_eq!((asked["item"]["category"].as_str(), asked["item"]["kind"].as_str()), (Some("friend"), Some("request")));
+    send(&mut bob, json!({"type": "friendrespond", "from": ada_id, "accept": true})).await;
+    let mine = until(&mut ada, "social", |v| v["data"]["friends"][0]["name"] == "bob").await;
+    assert!(!mine.to_string().contains("example.com"), "no email addresses are shared");
+
+    send(&mut ada, json!({"type": "message", "to": bob_id, "text": "game?"})).await;
+    assert_eq!(until(&mut bob, "message", |_| true).await["line"]["text"], "game?");
+    until(&mut bob, "social", |v| v["data"]["friends"][0]["unread"] == 1).await;
+    send(&mut bob, json!({"type": "messages", "with": ada_id})).await;
+    assert_eq!(until(&mut bob, "messages", |_| true).await["lines"][0]["text"], "game?");
+
+    send(&mut ada, json!({"type": "invite", "to": bob_id, "game": "tictactoe"})).await;
+    let table = until(&mut ada, "go", |_| true).await["match"].clone();
+    let invite = until(&mut bob, "notify", |v| v["item"]["category"] == "game").await;
+    send(&mut bob, json!({"type": "join", "code": invite["item"]["ref"]})).await;
+    assert_eq!(until(&mut bob, "go", |_| true).await["match"], table);
+
+    send(&mut ada, json!({"type": "call", "to": bob_id, "kind": "video"})).await;
+    let call = until(&mut ada, "calling", |_| true).await["call"].clone();
+    assert_eq!(until(&mut bob, "ring", |_| true).await["name"], "ada");
+    send(&mut eve, json!({"type": "callanswer", "call": call, "accept": true})).await;
+    until(&mut eve, "error", |_| true).await;
+    send(&mut bob, json!({"type": "callanswer", "call": call, "accept": true})).await;
+    until(&mut ada, "call_state", |v| v["status"] == "answered").await;
+    // The call screen has a connection of its own, beside the side panel's.
+    let origin = format!("http://{addr}");
+    let mut ada_call = open(addr, &ada_cookie, &origin).await.unwrap();
+    let mut bob_call = open(addr, &bob_cookie, &origin).await.unwrap();
+    for socket in [&mut ada_call, &mut bob_call] {
+        send(socket, json!({"type": "watchcall", "call": call})).await;
+        until(socket, "call_room", |v| v["data"]["players"].as_array().unwrap().len() == 2).await;
+    }
+    send(&mut ada_call, json!({"type": "callsignal", "call": call, "to": bob_id, "data": {"kind": "join"}})).await;
+    assert_eq!(until(&mut bob_call, "signal", |_| true).await["from"], ada_id);
+    send(&mut eve, json!({"type": "callsignal", "call": call, "to": bob_id, "data": {}})).await;
+    until(&mut eve, "error", |_| true).await;
+    send(&mut bob_call, json!({"type": "callend", "call": call})).await;
+    until(&mut ada, "call_state", |v| v["status"] == "ended").await;
+    until(&mut ada_call, "gone", |_| true).await;
+
+    send(&mut ada, json!({"type": "callhistory"})).await;
+    let history = until(&mut ada, "calls", |_| true).await;
+    assert_eq!((history["items"][0]["status"].as_str(), history["items"][0]["outgoing"].as_bool()), (Some("ended"), Some(true)));
+
+    // Someone appearing offline gets a missed call instead of a ring.
+    send(&mut bob, json!({"type": "status", "hidden": true})).await;
+    until(&mut ada, "social", |v| v["data"]["friends"][0]["online"] == false).await;
+    send(&mut ada, json!({"type": "call", "to": bob_id, "kind": "voice"})).await;
+    assert_eq!(until(&mut ada, "calling", |_| true).await["status"], "unavailable");
+    until(&mut bob, "notify", |v| v["item"]["kind"] == "missed").await;
+
+    send(&mut bob, json!({"type": "notifications"})).await;
+    let saved = until(&mut bob, "notifications", |_| true).await;
+    for category in ["friend", "chat", "game", "call"] {
+        assert!(saved["items"].as_array().unwrap().iter().any(|n| n["category"] == category), "{category}");
+    }
+
+    send(&mut ada, json!({"type": "unfriend", "user": bob_id})).await;
+    until(&mut ada, "social", |v| v["data"]["friends"] == json!([])).await;
+    send(&mut ada, json!({"type": "message", "to": bob_id, "text": "still there?"})).await;
+    until(&mut ada, "error", |_| true).await;
+}

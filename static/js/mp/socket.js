@@ -6,7 +6,7 @@ window.BQSocket = (onOpen, onMessage) => {
   let socket, retry, delay = 1000, closed = false;
   const show = (online) => {
     if (!badge) return;
-    badge.textContent = online ? (hidden() ? "Appearing offline" : "Online") : "Offline · reconnecting";
+    badge.textContent = online ? (hidden() ? "offline" : "Online") : "Offline · reconnecting";
     badge.className = `badge${online && !hidden() ? " badge-success" : ""}`;
   };
   const send = (message) => {
@@ -49,7 +49,13 @@ window.BQSocket = (onOpen, onMessage) => {
   return send;
 };
 
-const EMOJI = "😀 😂 🤣 😊 😍 😎 🤔 😅 😉 😜 😢 😭 😡 😱 😴 🤯 🙄 😇 🥳 🤝 👍 👎 👏 🙌 🙏 💪 👋 ✌️ 🔥 ✨ 🎉 🏆 🎯 🎲 ♟️ ❤️ 💔 💯 ⭐ 👀".split(" ");
+/* Each entry is the emoji, then the words that find it. */
+const EMOJI = [
+  { id: "smileys", icon: "😀", label: "Smileys", items: ["😀 grin happy", "😂 laugh tears joy lol", "🤣 rofl laugh", "😊 smile blush", "🙂 smile", "😉 wink", "😍 love eyes heart", "🥰 love hearts", "😘 kiss", "😎 cool sunglasses", "🤩 star wow excited", "🥳 party celebrate", "🤔 think hmm", "🤨 doubt", "😏 smirk", "🙄 eye roll", "😅 sweat relief", "😜 tongue wink playful", "🤪 crazy silly", "😇 angel innocent", "🤭 oops giggle", "🤫 quiet secret", "😐 neutral", "😴 sleep tired", "🥱 yawn bored", "😬 awkward", "😮 wow surprised", "😱 scream shock", "🤯 mind blown", "😳 flushed", "🥺 please", "😢 sad cry", "😭 sob cry", "😤 huff proud", "😡 angry mad", "🤬 swear angry", "😈 devil", "🤖 robot computer", "👻 ghost", "💀 skull dead"] },
+  { id: "hands", icon: "👍", label: "Gestures", items: ["👍 thumbs up yes good like", "👎 thumbs down no bad", "👏 clap well done", "🙌 raised hands hooray", "🤝 handshake good game gg", "🙏 please thanks pray", "👋 wave hello bye", "✌️ peace victory", "🤞 fingers crossed luck", "👌 ok perfect", "🤌 italian", "💪 strong muscle", "🫡 salute", "🤙 call me", "👊 fist bump", "✊ fist", "☝️ one point up", "👀 eyes look watching", "🧠 brain smart", "🫶 heart hands love"] },
+  { id: "hearts", icon: "❤️", label: "Hearts", items: ["❤️ red heart love", "🧡 orange heart", "💛 yellow heart", "💚 green heart", "💙 blue heart", "💜 purple heart", "🖤 black heart", "🤍 white heart", "💔 broken heart", "💖 sparkle heart", "💕 two hearts", "🔥 fire hot", "✨ sparkles", "⭐ star", "🌟 glowing star", "💫 dizzy", "💯 hundred perfect", "⚡ fast lightning", "💥 boom", "❓ question"] },
+  { id: "games", icon: "🏆", label: "Games and party", items: ["🏆 trophy win winner", "🥇 gold first medal", "🥈 silver second", "🥉 bronze third", "👑 crown king queen", "🎯 target bullseye", "🎲 dice roll luck", "♟️ chess pawn", "🧩 puzzle", "🎮 game controller", "🃏 joker card", "🎉 party popper celebrate", "🎊 confetti", "🎈 balloon", "🎁 gift", "🚀 rocket go", "⏳ wait hourglass", "⏰ clock time hurry", "🍀 luck clover", "🍕 pizza food"] },
+];
 
 /* Chat list and form shared by the lobby and the table. */
 window.BQChat = (send, matchId) => {
@@ -97,23 +103,71 @@ window.BQChat = (send, matchId) => {
     tell(input.value.trim() !== "");
   });
 
-  /* Emoji picker. */
+  /* Emoji picker: search, categories and the ones used lately. */
   const toggle = Object.assign(document.createElement("button"), { type: "button", className: "emoji-toggle", textContent: "😊", title: "Add an emoji" });
   toggle.setAttribute("aria-label", "Add an emoji");
   toggle.setAttribute("aria-expanded", "false");
   const picker = Object.assign(document.createElement("div"), { className: "emoji-picker", hidden: true });
-  const open = (yes) => { picker.hidden = !yes; toggle.setAttribute("aria-expanded", String(yes)); };
-  picker.append(...EMOJI.map((emoji) => {
-    const button = Object.assign(document.createElement("button"), { type: "button", textContent: emoji });
-    button.addEventListener("click", () => {
-      const { selectionStart: from, selectionEnd: to, value } = input;
-      if (value.length - (to - from) + emoji.length > input.maxLength) return;
-      input.setRangeText(emoji, from, to, "end");
-      input.focus();
-      input.dispatchEvent(new Event("input"));
-    });
-    return button;
+  const search = Object.assign(document.createElement("input"), { type: "search", className: "emoji-search", placeholder: "Search emoji", autocomplete: "off" });
+  search.setAttribute("aria-label", "Search emoji");
+  const tabs = Object.assign(document.createElement("div"), { className: "emoji-tabs" });
+  const heading = Object.assign(document.createElement("p"), { className: "emoji-heading" });
+  const grid = Object.assign(document.createElement("div"), { className: "emoji-grid" });
+  const all = EMOJI.flatMap((group) => group.items);
+  const recent = () => {
+    try { return JSON.parse(localStorage.getItem("bq-emoji") || "[]").map((e) => all.find((item) => item.split(" ")[0] === e)).filter(Boolean); }
+    catch { return []; }
+  };
+  const remember = (emoji) => {
+    try { localStorage.setItem("bq-emoji", JSON.stringify([emoji, ...recent().map((i) => i.split(" ")[0]).filter((e) => e !== emoji)].slice(0, 16))); }
+    catch { /* storage blocked */ }
+  };
+  const insert = (emoji) => {
+    const { selectionStart: from, selectionEnd: to, value } = input;
+    if (value.length - (to - from) + emoji.length > input.maxLength) return;
+    input.setRangeText(emoji, from, to, "end");
+    input.dispatchEvent(new Event("input"));
+    remember(emoji);
+  };
+  const fill = (items, title) => {
+    heading.textContent = items.length ? title : "No emoji found";
+    grid.replaceChildren(...items.map((item) => {
+      const [emoji, ...words] = item.split(" ");
+      const button = Object.assign(document.createElement("button"), { type: "button", textContent: emoji, title: words.join(" ") });
+      button.setAttribute("aria-label", words.join(" "));
+      button.addEventListener("click", () => insert(emoji));
+      return button;
+    }));
+    grid.scrollTop = 0;
+  };
+  const sections = [{ id: "recent", icon: "🕘", label: "Recently used" }, ...EMOJI];
+  const show_section = (id) => {
+    search.value = "";
+    for (const tab of tabs.children) tab.setAttribute("aria-pressed", String(tab.dataset.id === id));
+    const section = sections.find((s) => s.id === id);
+    fill(section.items ?? recent(), section.label);
+  };
+  tabs.append(...sections.map((section) => {
+    const tab = Object.assign(document.createElement("button"), { type: "button", textContent: section.icon, title: section.label });
+    tab.dataset.id = section.id;
+    tab.setAttribute("aria-label", section.label);
+    tab.addEventListener("click", () => show_section(section.id));
+    return tab;
   }));
+  search.addEventListener("input", () => {
+    const query = search.value.trim().toLowerCase();
+    if (!query) return show_section("smileys");
+    for (const tab of tabs.children) tab.setAttribute("aria-pressed", "false");
+    fill(all.filter((item) => item.toLowerCase().includes(query)), "Results");
+  });
+  /* Enter in the search box must not send the message. */
+  search.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); grid.querySelector("button")?.click(); } });
+  picker.append(search, tabs, heading, grid);
+  const open = (yes) => {
+    picker.hidden = !yes;
+    toggle.setAttribute("aria-expanded", String(yes));
+    if (yes) show_section(recent().length ? "recent" : "smileys");
+  };
   toggle.addEventListener("click", () => open(picker.hidden));
   document.addEventListener("click", (e) => { if (!picker.contains(e.target) && !toggle.contains(e.target)) open(false); }, { signal: BQ.signal });
   form.addEventListener("keydown", (e) => { if (e.key === "Escape") open(false); });
@@ -167,6 +221,8 @@ window.BQChat = (send, matchId) => {
     meta.append(make("strong", "", mine ? "You" : line.from), time);
     const bubble = make("p", "chat-bubble", line.text);
     bubble.title = date.toLocaleString();
+    const marks = line.text.replace(/\s/g, "");
+    if (/^(\p{Extended_Pictographic}|\p{Emoji_Modifier}|\uFE0F|\u200D)+$/u.test(marks) && [...new Intl.Segmenter().segment(marks)].length <= 3) bubble.classList.add("is-jumbo");
     const body = make("div", "chat-body");
     body.append(meta, bubble);
     item.append(body);

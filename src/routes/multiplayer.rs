@@ -11,7 +11,6 @@ use axum::{
     http::{header, HeaderMap},
     response::{Html, IntoResponse, Redirect, Response},
 };
-use serde_json::json;
 
 #[derive(Template)]
 #[template(path = "pages/lobby.html")]
@@ -47,13 +46,7 @@ pub async fn table(
 ) -> Result<Html<String>, AppError> {
     let user = v.require()?;
     let view = service::view(&state.pool, &state.hub, &id, user.id).await?;
-    let config = &state.config;
-    let ice = if config.ice_servers.is_empty() {
-        json!([])
-    } else {
-        json!([{"urls": config.ice_servers, "username": config.turn_username,
-                "credential": config.turn_credential}])
-    };
+    let ice = state.config.ice();
     render(MatchPage {
         ctx: Ctx::new(&v, "play"),
         name: view["name"].as_str().unwrap_or_default().to_string(),

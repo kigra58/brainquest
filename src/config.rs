@@ -21,6 +21,16 @@ fn var(key: &str, default: &str) -> String {
 }
 
 impl Config {
+    /// The call servers in the form the browser expects.
+    pub fn ice(&self) -> serde_json::Value {
+        if self.ice_servers.is_empty() {
+            serde_json::json!([])
+        } else {
+            serde_json::json!([{"urls": self.ice_servers, "username": self.turn_username,
+                                "credential": self.turn_credential}])
+        }
+    }
+
     pub fn from_env() -> Self {
         Self {
             bind_addr: var("BIND_ADDR", "127.0.0.1:3000"),
