@@ -1,8 +1,10 @@
 <article class="card game-card game-{{ g.slug }}">
-  <img class="game-icon" src="/static/icons/{{ g.slug }}.svg" alt="" width="56" height="56">
-  <div class="row between">
-    <h3>{{ g.name }}</h3>
-    <span class="badge">{{ g.skill }}</span>
+  <div class="game-head">
+    <img class="game-icon" src="/static/icons/{{ g.slug }}.svg" alt="" width="56" height="56">
+    <div class="game-title">
+      <h3>{{ g.name }}</h3>
+      <span class="badge">{{ g.skill }}</span>
+    </div>
   </div>
   <p class="muted">{{ g.description }}</p>
   <div class="row between small">

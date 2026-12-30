@@ -14,7 +14,13 @@
   const render = () => {
     const rules = BQRules[game];
     const busy = computerTurn();
+    const status = state.winner === null
+      ? `${who(state.turn)}${who(state.turn) === "You" ? "r" : "'s"} turn`
+      : state.winner === -1 ? `Draw. ${state.note || ""}` : `${who(state.winner)}${who(state.winner) === "You" ? " win!" : " wins!"} ${state.note || ""}`;
+    /* Chess shows this inside the opponent's bar; the line itself stays for screen readers. */
+    $("#play").classList.toggle("status-in-bar", game === "chess");
     draw({
+      status,
       state,
       legal: busy ? [] : rules.legal(state),
       seat: mode === "computer" || game === "chess" || game === "checkers" ? 0 : state.turn,
@@ -22,9 +28,7 @@
       names: Array.from({ length: seats }, (_, i) => who(i)),
       onMove: move,
     });
-    $("#status").textContent = state.winner === null
-      ? `${who(state.turn)}${who(state.turn) === "You" ? "r" : "'s"} turn`
-      : state.winner === -1 ? `Draw. ${state.note || ""}` : `${who(state.winner)}${who(state.winner) === "You" ? " win!" : " wins!"} ${state.note || ""}`;
+    $("#status").textContent = status;
     clearTimeout(timer);
     if (busy) timer = setTimeout(() => move(rules.computer(state)), 600);
   };

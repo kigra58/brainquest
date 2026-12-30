@@ -175,6 +175,11 @@
 .cb-tray { display: flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: var(--space-1) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); }
 .cb-tray.active { border-color: var(--primary); box-shadow: var(--glow); }
 .cb-tray .badge { margin-left: auto; }
+/* Opponent on the left, turn on the right, in one bar. */
+.cb-tray:has(.cb-status) { flex-wrap: wrap; }
+.cb-status { margin-left: auto; padding: 2px var(--space-3); border: 1px solid var(--primary); border-radius: 999px; background: var(--surface); font-weight: 600; }
+.cb-tray .badge + .cb-status { margin-left: 0; }
+#play.status-in-bar > .status { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .cb-taken { display: flex; flex-wrap: wrap; }
 .cb-taken .art { width: 24px; height: 24px; margin-right: -6px; filter: drop-shadow(0 0 1px rgb(255 255 255 / .8)); }
 .cb-promote { display: flex; justify-content: center; align-items: center; gap: var(--space-2); animation: pop-in 220ms ease-out; }
@@ -222,6 +227,13 @@
 /* Offline setup bar: the button lines up with the drop-downs, not with their labels. */
 .setup-row { align-items: flex-end; }
 .setup-row .input, .setup-row .btn { height: 2.75rem; }
+/* Game settings sit in one panel as wide as the board, with the turn shown as a pill under it. */
+#play .setup-row { width: min(100%, 600px); margin-inline: auto; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); }
+#play .setup-row .field { flex: 1 1 130px; min-width: 0; margin: 0; text-align: left; }
+#play .setup-row .input { width: 100%; background-color: var(--surface); }
+#play .setup-row .btn { flex: 0 0 2.75rem; padding: 0; justify-content: center; }
+#play > .status { width: fit-content; max-width: 100%; margin: 0 auto; padding: var(--space-1) var(--space-4); border: 1px solid var(--primary); border-radius: 999px; font-weight: 600; text-align: center; }
+#play > .status:empty { display: none; }
 
 /* Lobby game cards: icon beside the name, the two actions share one row. */
 .mp-games { grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); }

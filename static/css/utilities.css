@@ -6,3 +6,9 @@
 .stack { display: grid; gap: var(--space-3); align-content: start; }
 .stack > * + * { margin-top: 0; }
 .steps { display: grid; gap: var(--space-2); }
+/* Game instructions: a titled card with one numbered box for each step. */
+.how-to h2 { display: flex; align-items: center; gap: var(--space-2); padding-bottom: var(--space-3); border-bottom: 1px solid var(--border); }
+.how-to h2 .nav-icon { width: 1.5rem; height: 1.5rem; color: var(--primary); }
+.how-steps { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; counter-reset: step; }
+.how-steps li { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); counter-increment: step; }
+.how-steps li::before { content: counter(step); flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--primary); color: #fff; font-size: .85rem; font-weight: 700; }

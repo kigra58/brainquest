@@ -1,5 +1,6 @@
 /* 3D view. Only looks change: the boards keep the same elements, so clicks and rules are untouched.
    Switched by data-view="3d" on <html>, set in boot.js. */
+.cb-wrap .turned { display: none; }
 .view-btn svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 .view-btn[aria-pressed="true"] { color: var(--primary); }
 
@@ -19,7 +20,26 @@
 :root[data-view="3d"] :is(.cb-frame, .cb-board, .cb-pieces, .cb-piece, .ludo) { transform-style: preserve-3d; }
 :root[data-view="3d"] .cb-board { overflow: visible; }
 :root[data-view="3d"] .cb-pieces { transform: translateZ(1px); }
-:root[data-view="3d"] .cb-piece .art { transform-origin: 50% 90%; transform: translateZ(1px) rotateX(calc(-1 * var(--tilt))) scale(1.18); filter: drop-shadow(3px 2px 2px rgb(0 0 0 / .5)); }
+:root[data-view="3d"] .cb-piece .art { transform-origin: 50% 96%; transform: translateZ(1px) rotateX(calc(-1 * var(--tilt))) scale(1.04); }
+:root[data-view="3d"] .cb-piece .art.white { filter: drop-shadow(0 0 .6px #3d2b14) drop-shadow(1px 1px 0 #6d5530); }
+:root[data-view="3d"] .cb-piece .art.black { filter: drop-shadow(0 0 .6px #000) drop-shadow(1px 1px 0 #000); }
+:root[data-view="3d"] .cb-piece .flat { display: none; }
+:root[data-view="3d"] .cb-piece .turned { display: inline; stroke-width: .5; }
+:root[data-view="3d"] .cb-piece .art.white .turned { stroke: #6f5430; }
+:root[data-view="3d"] .cb-piece .art.black .turned { stroke: #a3abd0; }
+:root[data-view="3d"] .cb-piece .turned :is(.slit, .mane) { fill: none; stroke-width: 1.4; }
+:root[data-view="3d"] .cb-piece .art.white .turned :is(.slit, .mane) { stroke: #7a5c34; }
+:root[data-view="3d"] .cb-piece .art.black .turned :is(.slit, .mane) { stroke: #a9b0cc; }
+:root[data-view="3d"] .cb-piece .art.white .turned :is(.well, .eye) { fill: #6d5229; stroke: none; }
+:root[data-view="3d"] .cb-piece .art.black .turned .well { fill: #04050a; }
+:root[data-view="3d"] .cb-piece .art.black .turned .eye { fill: #e8ebf5; stroke: none; }
+/* A higher viewpoint gives each row more room, and the labels sit on the wooden frame. */
+:root[data-view="3d"] .cb-frame { --tilt: 24deg; padding: 18px; }
+:root[data-view="3d"] .cb-board .coord { color: #f4e6c8; font-size: .7rem; line-height: 1; }
+:root[data-view="3d"] .cb-board .coord-row { inset: 50% auto auto -13px; translate: 0 -50%; }
+:root[data-view="3d"] .cb-board .coord-col { inset: auto auto -15px 50%; translate: -50% 0; }
+/* The shadow lies flat on the square under the standing piece. */
+:root[data-view="3d"] .cb-piece::before { content: ""; position: absolute; inset: 52% -4% -2% 8%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .6), rgb(0 0 0 / .35) 60%, transparent); }
 :root[data-view="3d"] .ludo .token { aspect-ratio: 3 / 4; translate: -50% -82%; border-width: 1px; border-radius: 50% 50% 38% 38% / 40% 40% 22% 22%; transform-origin: 50% 100%; transform: translateZ(2px) rotateX(calc(-1 * var(--tilt))); box-shadow: 0 3px 0 var(--d), 0 6px 6px rgb(0 0 0 / .45); background: linear-gradient(90deg, var(--d), var(--c) 35%, var(--c) 55%, var(--d)); }
 /* The pawn's head. */
 :root[data-view="3d"] .ludo .token::after { inset: -34% 8% auto; aspect-ratio: 1; border: 1px solid #fff; background: radial-gradient(circle at 34% 28%, #fff 0 8%, var(--c) 36%, var(--d) 100%); }

@@ -51,9 +51,9 @@
     </div>
     <noscript><p class="alert alert-danger">Playing needs JavaScript.</p></noscript>
   </section>
-  <aside class="card">
-    <h2>How to play</h2>
-    <ul class="steps">{% for line in instructions %}<li>{{ line }}</li>{% endfor %}</ul>
+  <aside class="card how-to">
+    <h2><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1v13c3-1 6-.5 8 1 2-1.5 5-2 8-1V5c-3-1-6-.5-8 1zM12 6v13"/></svg>How to play</h2>
+    <ol class="how-steps">{% for line in instructions %}<li>{{ line }}</li>{% endfor %}</ol>
   </aside>
 </div>
 <dialog class="modal" data-summary>
@@ -63,9 +63,9 @@
     <p data-summary-note></p>
     <ul class="list" data-summary-list></ul>
     <div class="row center wrap">
-      <button class="btn btn-primary" type="button" data-act="next">Next puzzle</button>
-      <button class="btn" type="button" data-act="retry">Retry</button>
-      <button class="btn btn-ghost" type="button" data-close>Close</button>
+      <button class="btn btn-primary call-btn" type="button" data-act="next" aria-label="Next puzzle" title="Next puzzle"><svg class="call-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l9 7-9 7zM18 5v14"/></svg></button>
+      <button class="btn call-btn" type="button" data-act="retry" aria-label="Retry" title="Retry"><svg class="call-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg></button>
+      <button class="btn btn-ghost call-btn" type="button" data-close aria-label="Close" title="Close"><svg class="call-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
   </div>
 </dialog>

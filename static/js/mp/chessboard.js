@@ -14,6 +14,37 @@
     q: '<path d="M9 14l6 12.500L16 11l6.500 14.500L29 11l1 15.500L36 14l-4 20.500H13z"/><circle cx="9" cy="12.500" r="2.600"/><circle cx="16" cy="9.500" r="2.600"/><circle cx="22.500" cy="8" r="2.600"/><circle cx="29" cy="9.500" r="2.600"/><circle cx="36" cy="12.500" r="2.600"/><path class="detail" d="M14 30.500h17"/>',
     k: '<path d="M21 4h3v4h4v3h-4v5h-3v-5h-4V8h4z"/><path d="M22.500 17c4.500-4.500 14-4 14 4 0 5.500-4.500 8-5.500 13.500H14C13 29 8.500 26.500 8.500 21c0-8 9.500-8.500 14-4z"/><path class="detail" d="M22.500 17v13M14.500 30.500h16"/>',
   };
+  /* The 3D view has its own set, built like turned wood: round bodies lit from the left,
+     with the top of every ring showing because the board is seen from above. */
+  const turned = (piece) => {
+    const tone = white(piece) ? "light" : "dark";
+    const body = `url(#cb3-body-${tone})`, top = `url(#cb3-top-${tone})`, ball = `url(#cb3-ball-${tone})`;
+    const path = (d, fill = body) => `<path fill="${fill}" d="${d}"/>`;
+    const disc = (cx, cy, rx, ry, height) => path(`M${cx - rx} ${cy}v${height}a${rx} ${ry} 0 0 0 ${rx * 2} 0v${-height}z`)
+      + `<ellipse fill="${top}" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`;
+    const orb = (cx, cy, r) => `<circle fill="${ball}" cx="${cx}" cy="${cy}" r="${r}"/>`;
+    const stem = (low, high, y) => path(`M${22.5 - low} 35C${22.5 - high - 0.5} ${(35 + y) / 2 + 3} ${22.5 - high} ${y + 5} ${22.5 - high} ${y}h${high * 2}c0 5 0.500 ${(35 - y) / 2 - 2} ${low - high} ${35 - y}a${low} 2.500 0 0 1 ${-low * 2} 0z`);
+    const foot = disc(22.5, 38, 14, 4.2, 3.2) + disc(22.5, 34.5, 11, 3.2, 3);
+    const PARTS = {
+      p: () => `<g transform="translate(22.5 34.5) scale(.9 .8) translate(-22.5 -34.5)">${stem(8, 3.6, 19)}${disc(22.5, 17.5, 7, 2.2, 2)}${orb(22.5, 10.5, 6.8)}</g>`,
+      r: () => stem(8.5, 6.5, 13) + disc(22.5, 7, 9.5, 3, 6.5)
+        + `<ellipse class="well" cx="22.5" cy="7" rx="6.2" ry="1.7"/>`
+        + disc(22.5, 2.5, 2.6, 1, 3.5) + disc(15.5, 4.5, 2.6, 1, 3) + disc(29.5, 4.5, 2.6, 1, 3) + disc(22.5, 7, 2.6, 1, 3),
+      b: () => stem(8, 3.4, 16) + disc(22.5, 14.5, 7, 2.2, 2)
+        + path("M22.5-4C29 1 31.500 8 27 14.500q-4.500 2-9 0C13.500 8 16 1 22.5-4z", ball)
+        + `<path class="slit" d="M25.500 1.500l-4 6"/>` + orb(22.5, -5.5, 2.4),
+      n: () => `<g transform="translate(22.5 35.5) scale(1.12) translate(-23 -34.5)">${path(SHAPES.n.match(/ d="([^"]+)"/)[1])}`
+        + `<circle class="eye" cx="20" cy="14" r="1.200"/><path class="mane" d="M28 13c3 4 3.500 10 2 17"/></g>`,
+      q: () => stem(9, 4, 12) + disc(22.5, 10.5, 7.5, 2.3, 2)
+        + path("M16.500 10.500L12.500-2l5.500 5 4.500-10 4.500 10 5.500-5-4 12.500q-6 2-12 0z")
+        + orb(12.5, -3, 2.3) + orb(22.5, -8, 2.6) + orb(32.5, -3, 2.3),
+      k: () => stem(9, 4.4, 12) + disc(22.5, 10, 8, 2.5, 2.2)
+        + path("M16 9.500C13.500 3 17 0 22.5 0s9 3 6.500 9.500q-6.500 2-13 0z")
+        + path("M20.800-12h3.400v3.600h4v3.200h-4V1h-3.4v-6.2h-4v-3.2h4z"),
+    };
+    return `<g class="turned">${foot}${PARTS[piece.toLowerCase()]()}</g>`;
+  };
+  const solid = (piece) => `<g class="flat" fill="url(#cb-${white(piece) ? "light" : "dark"})">${SHAPES[piece.toLowerCase()]}${BASE}</g>${turned(piece)}`;
   const svg = (markup, className) => {
     const node = document.createElementNS(SVG, "svg");
     node.setAttribute("viewBox", "0 0 45 45");
@@ -23,8 +54,8 @@
     return node;
   };
   const white = (p) => p === p.toUpperCase();
-  const art = (piece) => svg(`<g fill="url(#cb-${white(piece) ? "light" : "dark"})">${SHAPES[piece.toLowerCase()]}${BASE}</g>`, `art ${white(piece) ? "white" : "black"}`);
-  const DEFS = '<defs><linearGradient id="cb-light" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dcc9a4"/></linearGradient><linearGradient id="cb-dark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a6078"/><stop offset=".55" stop-color="#2a2e41"/><stop offset="1" stop-color="#12141f"/></linearGradient></defs>';
+  const art = (piece) => svg(solid(piece), `art ${white(piece) ? "white" : "black"}`);
+  const DEFS = '<defs><linearGradient id="cb-light" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dcc9a4"/></linearGradient><linearGradient id="cb-dark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a6078"/><stop offset=".55" stop-color="#2a2e41"/><stop offset="1" stop-color="#12141f"/></linearGradient><linearGradient id="cb3-body-light" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a98a5a"/><stop offset=".3" stop-color="#fffaee"/><stop offset=".62" stop-color="#e6cfa4"/><stop offset="1" stop-color="#876a40"/></linearGradient><linearGradient id="cb3-body-dark" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1b1e2e"/><stop offset=".3" stop-color="#99a2c8"/><stop offset=".6" stop-color="#383d57"/><stop offset="1" stop-color="#04050a"/></linearGradient><linearGradient id="cb3-top-light" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffefa"/><stop offset="1" stop-color="#d9bf90"/></linearGradient><linearGradient id="cb3-top-dark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b93b4"/><stop offset="1" stop-color="#22263a"/></linearGradient><radialGradient id="cb3-ball-light" cx=".38" cy=".32" r=".72"><stop offset="0" stop-color="#fffdf6"/><stop offset=".55" stop-color="#e6cfa4"/><stop offset="1" stop-color="#8d7046"/></radialGradient><radialGradient id="cb3-ball-dark" cx=".38" cy=".32" r=".72"><stop offset="0" stop-color="#9aa2c4"/><stop offset=".5" stop-color="#31364d"/><stop offset="1" stop-color="#05060c"/></radialGradient></defs>';
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -139,7 +170,7 @@
     }
   }
 
-  function trays(view, state, names) {
+  function trays(view, state, names, status) {
     const count = {};
     for (const p of state.board) if (p !== ".") count[p] = (count[p] || 0) + 1;
     const lost = (isWhite) => Object.keys(START).flatMap((k) => {
@@ -156,13 +187,19 @@
       lost(!isWhite).forEach((p) => taken.append(art(p)));
       tray.append(taken);
       if (ahead > 0) tray.append(el("span", "small muted", `+${ahead}`));
-      if (state.winner === null && state.turn === seat) tray.append(el("span", "badge", state.check ? "Check!" : "To move"));
+      /* With a status to show, it takes the place of "To move". */
+      if (state.winner === null && state.turn === seat && (state.check || !status)) tray.append(el("span", "badge", state.check ? "Check!" : "To move"));
+      if (status && tray === view.top) {
+        const turn = el("span", "cb-status", status);
+        turn.setAttribute("aria-hidden", "true");
+        tray.append(turn);
+      }
     };
     fill(view.bottom, view.flip ? 1 : 0);
     fill(view.top, view.flip ? 0 : 1);
   }
 
-  window.BQChessBoard = (root, { state, legal, seat, onMove, memory, names }) => {
+  window.BQChessBoard = (root, { state, legal, seat, onMove, memory, names, status }) => {
     const flip = seat === 1;
     if (!memory.chess || memory.chess.flip !== flip) memory.chess = build(flip);
     const view = memory.chess;
@@ -196,7 +233,7 @@
       node.classList.toggle("lifted", memory.from === i);
       node.classList.toggle("fallen", mated && node.dataset.piece === (state.turn ? "k" : "K"));
     });
-    trays(view, state, names);
+    trays(view, state, names, status);
 
     view.extra.replaceChildren();
     if (memory.pending) {

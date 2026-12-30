@@ -28,6 +28,11 @@
 .game-card { display: flex; flex-direction: column; transition: transform var(--speed); }
 .game-card:hover { transform: translateY(-3px); }
 .game-card .btn { margin-top: auto; }
+/* Icon in one column; name and skill in the other. */
+.game-head { display: flex; align-items: center; gap: var(--space-3); }
+.game-head .game-icon { flex: none; margin: 0; }
+.game-title { display: grid; gap: var(--space-2); justify-items: center; min-width: 0; margin-inline-start: auto; text-align: center; }
+.game-title h3 { margin: 0; }
 .achievement:not(.is-unlocked) { opacity: .8; }
 .achievement.is-unlocked { border-color: var(--success); }
 .list { list-style: none; }
