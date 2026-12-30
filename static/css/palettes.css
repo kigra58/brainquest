@@ -1,0 +1,140 @@
+/* Colour themes, with the tone values from Angular Material's palettes.
+   "Azure & Blue" is the default, in variables.css and light.css. Picked on the settings page. */
+:root[data-palette="rose"] {
+  --primary: #ffb1c5;
+  --primary-strong: #ffd9e1;
+  --on-primary: #65002f;
+  --primary-container: #8f0045;
+  --on-primary-container: #ffd9e1;
+  --secondary: #e3bdc5;
+  --secondary-container: #5b3f46;
+  --on-secondary-container: #ffd9e1;
+  --tertiary: #ffb4a8;
+  --bg: #171213;
+  --surface: #201a1b;
+  --surface-2: #2f2829;
+  --surface-3: #3a3334;
+  --surface-container: #241e1f;
+  --text: #ece0e1;
+  --muted: #d6c2c5;
+  --border: #514346;
+  --outline: #9e8c90;
+  --inverse-surface: #ece0e1;
+  --inverse-on-surface: #352f30;
+}
+:root[data-palette="rose"][data-theme="light"] {
+  --primary: #ba005c;
+  --primary-strong: #8f0045;
+  --on-primary: #ffffff;
+  --primary-container: #ffd9e1;
+  --on-primary-container: #8f0045;
+  --secondary: #74565d;
+  --secondary-container: #ffd9e1;
+  --on-secondary-container: #5b3f46;
+  --tertiary: #c00100;
+  --bg: #fff8f8;
+  --surface: #ffffff;
+  --surface-2: #f1e5e6;
+  --surface-3: #ece0e1;
+  --surface-container: #f7ebec;
+  --text: #201a1b;
+  --muted: #514346;
+  --border: #d6c2c5;
+  --outline: #847376;
+  --inverse-surface: #352f30;
+  --inverse-on-surface: #faeeef;
+}
+:root[data-palette="magenta"] {
+  --primary: #ffabf3;
+  --primary-strong: #ffd7f5;
+  --on-primary: #5b005b;
+  --primary-container: #810081;
+  --on-primary-container: #ffd7f5;
+  --secondary: #dabfd2;
+  --secondary-container: #554151;
+  --on-secondary-container: #f7daef;
+  --tertiary: #d5baff;
+  --bg: #161215;
+  --surface: #1e1a1d;
+  --surface-2: #2d292c;
+  --surface-3: #383337;
+  --surface-container: #231e22;
+  --text: #e9e0e4;
+  --muted: #d1c2cb;
+  --border: #4e444b;
+  --outline: #9a8d95;
+  --inverse-surface: #e9e0e4;
+  --inverse-on-surface: #342f32;
+}
+:root[data-palette="magenta"][data-theme="light"] {
+  --primary: #a900a9;
+  --primary-strong: #810081;
+  --on-primary: #ffffff;
+  --primary-container: #ffd7f5;
+  --on-primary-container: #810081;
+  --secondary: #6e5869;
+  --secondary-container: #f7daef;
+  --on-secondary-container: #554151;
+  --tertiary: #7d00fa;
+  --bg: #fff7f9;
+  --surface: #ffffff;
+  --surface-2: #efe6ea;
+  --surface-3: #e9e0e4;
+  --surface-container: #f5ebf0;
+  --text: #1e1a1d;
+  --muted: #4e444b;
+  --border: #d1c2cb;
+  --outline: #80747c;
+  --inverse-surface: #342f32;
+  --inverse-on-surface: #f8eef2;
+}
+:root[data-palette="cyan"] {
+  --primary: #00dddd;
+  --primary-strong: #00fbfb;
+  --on-primary: #003737;
+  --primary-container: #004f4f;
+  --on-primary-container: #00fbfb;
+  --secondary: #b0cccb;
+  --secondary-container: #324b4b;
+  --on-secondary-container: #cce8e7;
+  --tertiary: #ffb787;
+  --bg: #101414;
+  --surface: #191c1c;
+  --surface-2: #272b2a;
+  --surface-3: #313635;
+  --surface-container: #1c2020;
+  --text: #e0e3e2;
+  --muted: #bec9c8;
+  --border: #3f4948;
+  --outline: #889392;
+  --inverse-surface: #e0e3e2;
+  --inverse-on-surface: #2d3131;
+}
+:root[data-palette="cyan"][data-theme="light"] {
+  --primary: #006a6a;
+  --primary-strong: #004f4f;
+  --on-primary: #ffffff;
+  --primary-container: #00fbfb;
+  --on-primary-container: #004f4f;
+  --secondary: #4a6363;
+  --secondary-container: #cce8e7;
+  --on-secondary-container: #324b4b;
+  --tertiary: #964900;
+  --bg: #f7faf9;
+  --surface: #ffffff;
+  --surface-2: #e6e9e7;
+  --surface-3: #e0e3e2;
+  --surface-container: #ebefed;
+  --text: #191c1c;
+  --muted: #3f4948;
+  --border: #bec9c8;
+  --outline: #6f7979;
+  --inverse-surface: #2d3131;
+  --inverse-on-surface: #eff1f0;
+}
+
+/* The previews on the settings page keep their own colours, whichever theme is on. */
+.palette-swatch { --bar: #d7e3ff; --pill: #005cbb; width: 100%; height: 44px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: linear-gradient(var(--pill), var(--pill)) center 70% / 40% 8px no-repeat, linear-gradient(var(--bar) 0 35%, #fff 0); }
+.palette-rose { --bar: #ffd9e1; --pill: #ba005c; }
+.palette-magenta { --bar: #ffd7f5; --pill: #a900a9; }
+.palette-cyan { --bar: #00fbfb; --pill: #006a6a; }

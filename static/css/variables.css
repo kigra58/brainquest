@@ -1,21 +1,30 @@
-/* Dark is the default look. Light lives in light.css. */
+/* Material 3 system tokens (azure palette), written as plain custom properties.
+   Dark is the default look. Light values live in light.css. */
 :root {
-  --primary: #22d3ee; --primary-strong: #67e8f9; --on-primary: #03141c;
-  --secondary: #818cf8; --accent: #ff9f43;
-  --bg: #050a14; --surface: #0b1424; --surface-2: #132238;
-  --text: #eaf2fb; --muted: #8fa3bd; --border: #183350;
-  --success: #4ade9b; --warning: #fbbf4d; --danger: #ff6b81;
-  --shadow: 0 0 0 1px rgb(34 211 238 / .03), 0 14px 36px rgb(0 0 0 / .45);
-  --glow: 0 0 22px rgb(34 211 238 / .35);
+  --primary: #abc7ff; --primary-strong: #d7e3ff; --on-primary: #002f65;
+  --primary-container: #00458f; --on-primary-container: #d7e3ff;
+  --secondary: #bec6dc; --secondary-container: #3e4759; --on-secondary-container: #dae2f9;
+  --accent: #ffb870; --tertiary: #bec2ff;
+  --bg: #121316; --surface: #1a1b1f; --surface-2: #292a2c; --surface-3: #343537;
+  --surface-container: #1e2023;
+  --text: #e3e2e6; --muted: #c4c6d0; --border: #44474e; --outline: #8e9099;
+  --inverse-surface: #e3e2e6; --inverse-on-surface: #2f3033;
+  --success: #7ddc96; --warning: #ffb870; --danger: #ffb4ab;
   color-scheme: dark;
-  --font: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font: "Inter", Roboto, "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-display: "Plus Jakarta Sans", var(--font);
-  --text-xs: .75rem; --text-sm: .875rem; --text-md: 1rem; --text-lg: 1.25rem;
-  --text-xl: 1.625rem; --text-display: clamp(2rem, 5vw, 3rem); --text-stat: 2rem;
+  --text-xs: .75rem; --text-sm: .875rem; --text-md: 1rem; --text-lg: 1.375rem;
+  --text-xl: 1.75rem; --text-display: clamp(2.25rem, 5vw, 2.8125rem); --text-stat: 2rem;
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
   --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
-  --radius-sm: 8px; --radius: 14px; --radius-pill: 999px;
-  --shadow-lg: 0 24px 64px rgb(0 0 0 / .5);
-  --speed: 160ms ease;
+  /* Corners: extra-small, small, medium, extra-large, full. */
+  --radius-xs: 4px; --radius-sm: 8px; --radius: 12px; --radius-xl: 28px; --radius-pill: 999px;
+  /* Elevation levels 1 to 3. */
+  --elevation-1: 0 2px 1px -1px rgb(0 0 0 / .2), 0 1px 1px rgb(0 0 0 / .14), 0 1px 3px rgb(0 0 0 / .12);
+  --elevation-2: 0 3px 3px -2px rgb(0 0 0 / .2), 0 3px 4px rgb(0 0 0 / .14), 0 1px 8px rgb(0 0 0 / .12);
+  --elevation-3: 0 3px 5px -1px rgb(0 0 0 / .2), 0 6px 10px rgb(0 0 0 / .14), 0 1px 18px rgb(0 0 0 / .12);
+  --shadow: var(--elevation-1); --shadow-lg: var(--elevation-3);
+  --glow: var(--elevation-2);
+  --speed: 200ms cubic-bezier(.2, 0, 0, 1);
   --z-sidebar: 20; --z-toast: 40; --z-tooltip: 30;
 }

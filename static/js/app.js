@@ -18,7 +18,26 @@
     try { localStorage.setItem("bq-look", theme); } catch { /* storage blocked */ }
     apply(theme);
   };
+  /* The colour theme. An unknown stored name falls back to the default. */
+  const palettes = ["azure", "rose", "magenta", "cyan"];
+  const readPalette = () => {
+    try { const name = localStorage.getItem("bq-palette"); return palettes.includes(name) ? name : "azure"; } catch { return "azure"; }
+  };
+  const applyPalette = (name) => {
+    bqPalette(name);
+    const radio = document.querySelector(`input[name="palette"][value="${name}"]`);
+    if (radio) radio.checked = true;
+  };
+  document.addEventListener("change", (e) => {
+    if (!e.target.matches('input[name="palette"]')) return;
+    try { localStorage.setItem("bq-palette", e.target.value); } catch { /* storage blocked */ }
+    applyPalette(e.target.value);
+  });
+  /* A change made in another tab shows up here too. */
+  addEventListener("storage", (e) => { if (e.key === "bq-palette") applyPalette(readPalette()); });
+
   apply(read());
+  applyPalette(readPalette());
   matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => apply(read()));
   document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
     choose(themes[(themes.indexOf(read()) + 1) % themes.length]);
@@ -98,5 +117,5 @@
     return json.data;
   };
 
-  window.BQ = { api, toast, syncTheme: () => apply(read()), renderers: {}, register(slug, factory) { this.renderers[slug] = factory; } };
+  window.BQ = { api, toast, syncTheme: () => { apply(read()); applyPalette(readPalette()); }, renderers: {}, register(slug, factory) { this.renderers[slug] = factory; } };
 })();

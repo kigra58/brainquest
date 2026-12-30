@@ -46,15 +46,6 @@
       requestAnimationFrame(tick);
     });
 
-    /* A soft light follows the pointer across game cards. */
-    document.querySelectorAll(".game-card, .hero").forEach((card) => {
-      card.addEventListener("pointermove", (e) => {
-        const box = card.getBoundingClientRect();
-        card.style.setProperty("--x", `${e.clientX - box.left}px`);
-        card.style.setProperty("--y", `${e.clientY - box.top}px`);
-      });
-    });
-
     /* Boards deal their squares in, then each changed square pops. */
     const board = document.querySelector("[data-board]");
     if (board) {

@@ -8,6 +8,9 @@ window.bqTheme = (choice) => {
   document.documentElement.dataset.theme = choice === "auto" ? system : choice;
 };
 try { bqTheme(localStorage.getItem("bq-look") || "dark"); } catch { bqTheme("dark"); }
+/* The colour theme is separate from light and dark, so every theme has both. */
+window.bqPalette = (name) => { document.documentElement.dataset.palette = name; };
+try { bqPalette(localStorage.getItem("bq-palette") || "azure"); } catch { bqPalette("azure"); }
 /* Boards are drawn in 3D unless the player chose flat. Set before first paint, like the theme. */
 (() => {
   const root = document.documentElement;

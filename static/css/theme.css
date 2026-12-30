@@ -1,26 +1,25 @@
-/* Deep navy surfaces with lit edges. */
-.card { border-color: color-mix(in srgb, var(--primary) 22%, var(--border)); background: linear-gradient(160deg, color-mix(in srgb, var(--primary) 5%, var(--surface)), var(--surface) 55%); }
-.sidebar { background: color-mix(in srgb, var(--surface) 82%, transparent); }
-.topbar { width: calc(min(100%, 1120px) - 2 * var(--space-5)); margin: var(--space-3) auto 0; padding-block: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius); background: color-mix(in srgb, var(--surface) 75%, transparent); backdrop-filter: blur(10px); }
-.sidebar .nav-link.is-active { background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary); box-shadow: inset 3px 0 0 var(--primary); }
-.btn-primary, .btn-primary:hover:not(:disabled) { background: linear-gradient(100deg, var(--primary), color-mix(in srgb, var(--primary) 65%, var(--secondary))); border-color: transparent; }
-.btn-wide { display: flex; padding-block: var(--space-3); font-size: var(--text-md); }
+/* Page chrome and the dashboard, profile and puzzle pieces, on Material 3 tokens. */
+
+/* Toolbar. */
+.topbar { min-height: 64px; background: var(--primary-container); color: var(--on-primary-container); }
+.topbar .btn-ghost, .topbar .badge { color: inherit; }
+/* Icon buttons are 40px circles. */
+.topbar-actions .btn-ghost:has(> .nav-icon) { width: 40px; padding: 0; }
+.sidebar .collapse-btn { width: 40px; padding: 0; color: var(--muted); }
 em { font-style: normal; color: var(--primary); }
-.greeting h1 { font-size: var(--text-display); }
-.hero { background-image: linear-gradient(120deg, #0b1b3a, #0e5a78, #3b2f8f, #0b1b3a); border: 1px solid rgb(34 211 238 / .35); }
+.greeting h1 { font-size: var(--text-display); font-weight: 400; }
 
 /* Level ring filled to the XP percentage. */
-.level-ring { position: relative; isolation: isolate; border: 0; background: conic-gradient(var(--primary) calc(var(--p, 0) * 1%), var(--surface-2) 0); }
+.level-ring { position: relative; isolation: isolate; border: 0; background: conic-gradient(var(--primary) calc(var(--p, 0) * 1%), var(--secondary-container) 0); }
 .level-ring::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--surface); z-index: -1; }
-.ring-xl { width: 180px; height: 180px; margin-inline: auto; filter: drop-shadow(var(--glow)); }
-.ring-xl::before { inset: 12px; }
-.ring-xl strong { font-size: 3.5rem; line-height: 1; }
+.ring-xl { width: 180px; height: 180px; margin-inline: auto; }
+.ring-xl::before { inset: 10px; }
+.ring-xl strong { font-size: 3.5rem; line-height: 1; font-weight: 500; }
 .focus { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: var(--space-4); }
 .xp-card, .next-up { text-align: center; }
-.streak-line, .tally p, .trend p:first-child { font-size: var(--text-lg); font-weight: 700; }
-.streak-line em { font-size: var(--text-stat); font-family: var(--font-display); font-weight: 800; }
-.flame { display: inline-block; animation: flicker 1.8s ease-in-out infinite; }
-@keyframes flicker { 50% { transform: scale(1.14) rotate(-4deg); } }
+.streak-line, .tally p, .trend p:first-child { font-size: var(--text-md); font-weight: 500; }
+.streak-line em { font-size: var(--text-stat); font-family: var(--font-display); font-weight: 700; }
+.flame { display: inline-block; }
 
 /* Calendar heatmap. */
 .calendar { display: flex; gap: var(--space-2); justify-content: center; }
@@ -28,27 +27,25 @@ em { font-style: normal; color: var(--primary); }
 .calendar .heatmap { grid-template-rows: repeat(7, 16px); grid-auto-columns: 16px; }
 .legend { display: flex; justify-content: center; align-items: center; gap: var(--space-1); }
 .legend .heat { width: 12px; height: 12px; }
-.heat-4 { box-shadow: 0 0 8px color-mix(in srgb, var(--primary) 70%, transparent); }
 
 /* Next up artwork. */
-.orbit { --tint: var(--primary); display: grid; place-content: center; height: 150px; background: radial-gradient(circle, color-mix(in srgb, var(--tint) 40%, transparent), transparent 62%), repeating-radial-gradient(circle, transparent 0 34px, color-mix(in srgb, var(--primary) 18%, transparent) 35px 36px); }
-.orbit img { border-radius: 22px; box-shadow: 0 0 34px var(--tint); animation: float 5s ease-in-out infinite; }
+.orbit { --tint: var(--primary); display: grid; place-content: center; height: 150px; border-radius: var(--radius); background: color-mix(in srgb, var(--tint) 14%, transparent); }
+.orbit img { border-radius: var(--radius-xl); box-shadow: var(--elevation-2); }
 
 /* Summary tiles and charts. */
 .tally { text-align: center; padding-block: var(--space-6); }
 .trend { overflow: hidden; }
-.trend svg { display: block; width: calc(100% + var(--space-5) * 2); height: 130px; margin: var(--space-4) 0 calc(var(--space-5) * -1) calc(var(--space-5) * -1); }
-.trend-line { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
-.trend-area { fill: color-mix(in srgb, var(--accent) 18%, transparent); }
+.trend svg { display: block; width: calc(100% + var(--space-4) * 2); height: 130px; margin: var(--space-4) 0 calc(var(--space-4) * -1) calc(var(--space-4) * -1); }
+.trend-line { fill: none; stroke: var(--primary); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.trend-area { fill: color-mix(in srgb, var(--primary) 16%, transparent); }
 .best-day { font-size: var(--text-xl); font-family: var(--font-display); }
-.bar-track span { background: color-mix(in srgb, var(--accent) 24%, transparent); border: 2px solid var(--accent); border-bottom: 0; border-radius: 4px 4px 0 0; min-height: 0; }
 
 /* Medals. */
-.medal { --m: var(--primary); display: grid; place-content: center; flex: none; width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--border); background: var(--surface-2); color: var(--muted); }
-.medal svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.medal.is-unlocked { color: var(--m); border-color: var(--m); background: radial-gradient(circle, color-mix(in srgb, var(--m) 30%, var(--surface)), var(--surface) 75%); box-shadow: 0 0 18px color-mix(in srgb, var(--m) 55%, transparent), inset 0 0 12px color-mix(in srgb, var(--m) 35%, transparent); }
-.medal-completed { --m: #f2c230; } .medal-streak { --m: #ff8a3d; } .medal-perfect { --m: #4dc3ff; }
-.medal-speed { --m: #4ade9b; } .medal-game_types { --m: #b98cff; } .medal-expert { --m: #ff6b81; }
+.medal { --m: var(--primary); display: grid; place-content: center; flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--surface-2); color: var(--muted); }
+.medal svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.medal.is-unlocked { color: var(--m); background: color-mix(in srgb, var(--m) 18%, var(--surface)); }
+.medal-completed { --m: #b98900; } .medal-streak { --m: #e8681a; } .medal-perfect { --m: #1e88e5; }
+.medal-speed { --m: #159a5b; } .medal-game_types { --m: #8e5ae0; } .medal-expert { --m: #e0456a; }
 .achievement { display: flex; gap: var(--space-4); align-items: flex-start; }
 .achievement > * + * { margin-top: 0; }
 .achievement .grow > * + * { margin-top: var(--space-2); }
@@ -58,42 +55,39 @@ em { font-style: normal; color: var(--primary); }
 .medals li { display: grid; justify-items: center; gap: var(--space-1); text-align: center; }
 
 /* Player card. */
-.player { background: radial-gradient(40rem 22rem at 0 0, color-mix(in srgb, var(--secondary) 26%, transparent), transparent 70%), radial-gradient(34rem 22rem at 100% 100%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 70%), var(--surface); }
 .player-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
 .player-streak { display: grid; justify-items: center; }
 .player-streak .flame { font-size: 2.4rem; }
 .player-streak strong { font-size: var(--text-lg); color: var(--accent); }
-.progress-xl { height: 26px; border: 3px solid var(--border); }
-.progress-xl span { box-shadow: var(--glow); }
-.rank { padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); border: 3px solid #f2c230; color: #f2c230; font: 800 var(--text-lg) var(--font-display); box-shadow: 0 0 18px rgb(242 194 48 / .4); }
-.portrait { display: grid; place-content: center; width: 112px; height: 112px; margin-inline: auto; border-radius: 50%; border: 4px solid #f2c230; background: radial-gradient(circle, var(--surface-2), var(--surface)); font: 800 3rem var(--font-display); text-transform: uppercase; box-shadow: 0 0 26px rgb(242 194 48 / .35); }
+.progress-xl { height: 12px; }
+.rank { padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); background: var(--secondary-container); color: var(--on-secondary-container); font: 700 var(--text-lg) var(--font-display); }
+.portrait { display: grid; place-content: center; width: 112px; height: 112px; margin-inline: auto; border-radius: 50%; background: var(--primary-container); color: var(--on-primary-container); font: 500 3rem var(--font-display); text-transform: uppercase; }
 p.center { display: block; }
 
 /* Puzzle screen: stat tiles and bold region outlines. */
-/* Stat tiles: a round tinted badge for each icon, and the same tint along the top edge. */
-.hud .tile { --tint: var(--primary); justify-items: center; align-content: start; gap: var(--space-1); padding: var(--space-3) var(--space-1); border: 1px solid var(--border); border-top: 3px solid var(--tint); border-radius: var(--radius); background: var(--surface-2); }
+.hud .tile { --tint: var(--primary); justify-items: center; align-content: start; gap: var(--space-1); padding: var(--space-3) var(--space-1); border-radius: var(--radius); background: var(--surface-container); }
 .hud .tile-green { --tint: var(--success); } .hud .tile-red { --tint: var(--danger); }
 .hud .tile-amber { --tint: var(--warning); } .hud .tile-violet { --tint: var(--secondary); }
-.hud .tile .nav-icon { box-sizing: border-box; width: 2.75rem; height: 2.75rem; padding: 0.6rem; border-radius: 50%; color: var(--tint); background: color-mix(in srgb, var(--tint) 16%, transparent); }
-.hud strong { font-size: var(--text-lg); }
+.hud .tile .nav-icon { box-sizing: border-box; width: 2.5rem; height: 2.5rem; padding: 0.55rem; border-radius: 50%; color: var(--tint); background: color-mix(in srgb, var(--tint) 16%, transparent); }
+.hud strong { font-size: var(--text-md); }
 .board-regions { gap: 0; border: 4px solid #16233a; border-radius: var(--radius-sm); overflow: hidden; }
 .board-regions .cell { border: 0; border-radius: 0; border-right: 1px solid rgb(22 35 58 / .35); border-bottom: 1px solid rgb(22 35 58 / .35); }
 .board-regions .cell.edge-right { border-right: 3px solid #16233a; }
 .board-regions .cell.edge-bottom { border-bottom: 3px solid #16233a; }
-@media (max-width: 520px) { .hud { grid-template-columns: repeat(3, minmax(0, 1fr)); } .topbar { width: calc(100% - 2 * var(--space-3)); } }
+@media (max-width: 520px) { .hud { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .game .hud { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* Activity history: day boxes span the card; the legend sits beside the title to save height. */
 .history-card { position: relative; }
 .history-card .calendar-days { grid-template-rows: repeat(7, 21px); line-height: 21px; }
 .history-card .heatmap { flex: 1; min-width: 0; grid-template-rows: repeat(7, 21px); grid-auto-columns: minmax(12px, 1fr); }
-.history-card .legend { position: absolute; top: var(--space-5); right: var(--space-5); margin: 0; }
+.history-card .legend { position: absolute; top: var(--space-4); right: var(--space-4); margin: 0; }
 @media (max-width: 520px) { .history-card .legend { position: static; margin-top: var(--space-3); } }
 
 /* Hint button sits above the puzzle board so a stuck player sees it. */
 .hint-row .status { flex: 1 1 12rem; margin: 0; }
-.hint-btn { flex: none; margin-inline-start: auto; border-color: var(--warning); color: var(--warning); }
-.hint-btn .nav-icon { width: 1.35rem; height: 1.35rem; }
+.hint-btn { flex: none; margin-inline-start: auto; color: var(--warning); }
+.hint-btn .nav-icon { width: 1.25rem; height: 1.25rem; }
 .rename { display: grid; justify-items: center; }
 .rename summary { display: flex; align-items: center; justify-content: center; gap: var(--space-2); cursor: pointer; list-style: none; }
 .rename summary::-webkit-details-marker { display: none; }

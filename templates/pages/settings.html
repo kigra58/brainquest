@@ -31,12 +31,25 @@
       <h2 id="theme-title">Appearance</h2>
       <p class="small muted">Saved on this device. Applies straight away.</p>
     </div>
-    <fieldset class="setting-body choices">
-      <legend class="sr-only">Theme</legend>
-      <label class="choice"><input type="radio" name="theme" value="auto"><span class="swatch swatch-auto"></span>System</label>
-      <label class="choice"><input type="radio" name="theme" value="light"><span class="swatch swatch-light"></span>Light</label>
-      <label class="choice"><input type="radio" name="theme" value="dark" checked><span class="swatch swatch-dark"></span>Dark</label>
-    </fieldset>
+    <div class="setting-body stack">
+      <fieldset>
+        <legend class="label">Mode</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="theme" value="auto"><span class="swatch swatch-auto"></span>System</label>
+          <label class="choice"><input type="radio" name="theme" value="light"><span class="swatch swatch-light"></span>Light</label>
+          <label class="choice"><input type="radio" name="theme" value="dark" checked><span class="swatch swatch-dark"></span>Dark</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="label">Colour theme</legend>
+        <div class="choices palettes">
+          <label class="choice"><input type="radio" name="palette" value="azure" checked><span class="palette-swatch palette-azure"></span>Azure &amp; Blue</label>
+          <label class="choice"><input type="radio" name="palette" value="rose"><span class="palette-swatch palette-rose"></span>Rose &amp; Red</label>
+          <label class="choice"><input type="radio" name="palette" value="magenta"><span class="palette-swatch palette-magenta"></span>Magenta &amp; Violet</label>
+          <label class="choice"><input type="radio" name="palette" value="cyan"><span class="palette-swatch palette-cyan"></span>Cyan &amp; Orange</label>
+        </div>
+      </fieldset>
+    </div>
   </section>
 
   <section class="card setting" id="timezone" aria-labelledby="timezone-title">
