@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/static/css/multiplayer.css">
   <link rel="stylesheet" href="/static/css/view3d.css">
   <script src="/static/js/boot.js"></script>
+  <script src="/static/js/app.js" defer></script>
   <script src="/static/js/sfx.js" defer></script>
   <script src="/static/js/mp/rules.js" defer></script>
   <script src="/static/js/mp/chessboard.js" defer></script>
@@ -17,15 +18,24 @@
   <script src="/static/js/mp/offline.js" defer></script>
 </head>
 <body>
-  <main class="page">
-    <div class="row between wrap">
-      <a class="brand" href="/"><img src="/static/icons/logo.svg" alt="" width="32" height="32"> BrainQuest</a>
-      <div class="row"><span class="badge" id="network">Online</span><button class="btn btn-ghost view-btn" type="button" data-view-toggle aria-pressed="true" aria-label="3D view" title="3D view"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button><button class="btn btn-ghost sound-btn" type="button" data-sound aria-pressed="false" aria-label="Mute game sounds" title="Mute game sounds"><svg class="nav-icon sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><svg class="nav-icon sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><a class="btn" href="/play/friends">Play with friends</a></div>
-    </div>
-    <div class="row wrap">
-      <a class="btn back-btn" href="/play" id="back" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    {% include "components/sidebar.html" %}
+    <div class="shell-main">
+  <header class="topbar">
+    <button class="btn btn-ghost menu-btn" type="button" data-menu aria-controls="sidebar" aria-expanded="false">Menu</button>
+    <div class="topbar-title">
+      <a class="btn back-btn" href="/dashboard" id="back" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
       <h1 id="title">Play with computer</h1>
     </div>
+    <div class="topbar-actions">
+      <span class="badge" id="network">Online</span>
+      <button class="btn btn-ghost view-btn" type="button" data-view-toggle aria-pressed="true" aria-label="3D view" title="3D view"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button>
+      <button class="btn btn-ghost sound-btn" type="button" data-sound aria-pressed="false" aria-label="Mute game sounds" title="Mute game sounds"><svg class="nav-icon sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><svg class="nav-icon sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+      <button class="btn btn-ghost theme-btn" type="button" data-theme-toggle data-choice="dark" aria-label="Theme: dark" title="Theme: dark"><svg class="nav-icon theme-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="nav-icon theme-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><svg class="nav-icon theme-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <main class="page" id="main">
     <div class="grid grid-4 mp-games" id="picker">
       <article class="card mp-game mp-chess" data-game="chess"><div class="mp-head"><img src="/static/icons/chess.svg" alt="" width="56" height="56"><div class="mp-info"><h3>Chess</h3><p class="mp-meta small muted">2 players</p></div></div><div class="mp-actions"><button class="btn btn-primary" type="button" data-mode="computer">Vs computer</button><button class="btn" type="button" data-mode="local">Same device</button></div></article>
       <article class="card mp-game mp-ludo" data-game="ludo"><div class="mp-head"><img src="/static/icons/ludo.svg" alt="" width="56" height="56"><div class="mp-info"><h3>Ludo</h3><label class="mp-meta small muted">2 to 6 players · Players <select class="input" title="Number of players"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label></div></div><div class="mp-actions"><button class="btn btn-primary" type="button" data-mode="computer">Vs computer</button><button class="btn" type="button" data-mode="local">Same device</button></div></article>
@@ -48,5 +58,8 @@
     </section>
     <p class="small muted center">This page works without a connection once you have opened it. Games are saved on this device.</p>
   </main>
+    </div>
+  </div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
 </body>
 </html>

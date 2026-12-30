@@ -1,7 +1,7 @@
 /* Deep navy surfaces with lit edges. */
 .card { border-color: color-mix(in srgb, var(--primary) 22%, var(--border)); background: linear-gradient(160deg, color-mix(in srgb, var(--primary) 5%, var(--surface)), var(--surface) 55%); }
 .sidebar { background: color-mix(in srgb, var(--surface) 82%, transparent); }
-.topbar { margin: var(--space-3) var(--space-5) 0; padding-block: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius); background: color-mix(in srgb, var(--surface) 75%, transparent); backdrop-filter: blur(10px); }
+.topbar { width: calc(min(100%, 1120px) - 2 * var(--space-5)); margin: var(--space-3) auto 0; padding-block: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius); background: color-mix(in srgb, var(--surface) 75%, transparent); backdrop-filter: blur(10px); }
 .sidebar .nav-link.is-active { background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary); box-shadow: inset 3px 0 0 var(--primary); }
 .btn-primary, .btn-primary:hover:not(:disabled) { background: linear-gradient(100deg, var(--primary), color-mix(in srgb, var(--primary) 65%, var(--secondary))); border-color: transparent; }
 .btn-wide { display: flex; padding-block: var(--space-3); font-size: var(--text-md); }
@@ -80,7 +80,7 @@ p.center { display: block; }
 .board-regions .cell { border: 0; border-radius: 0; border-right: 1px solid rgb(22 35 58 / .35); border-bottom: 1px solid rgb(22 35 58 / .35); }
 .board-regions .cell.edge-right { border-right: 3px solid #16233a; }
 .board-regions .cell.edge-bottom { border-bottom: 3px solid #16233a; }
-@media (max-width: 520px) { .hud { grid-template-columns: repeat(3, minmax(0, 1fr)); } .topbar { margin-inline: var(--space-3); } }
+@media (max-width: 520px) { .hud { grid-template-columns: repeat(3, minmax(0, 1fr)); } .topbar { width: calc(100% - 2 * var(--space-3)); } }
 @media (max-width: 520px) { .game .hud { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* Activity history: day boxes span the card; the legend sits beside the title to save height. */

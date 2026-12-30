@@ -32,6 +32,17 @@ pub fn render<T: Template>(page: T) -> Result<Html<String>, AppError> {
     Ok(Html(page.render()?))
 }
 
+#[derive(Template)]
+#[template(path = "pages/offline.html")]
+struct OfflinePage {
+    ctx: Ctx,
+}
+
+/// Play with computer. It carries the side menu but no user or token, so it is safe to cache.
+pub async fn offline() -> Result<Html<String>, AppError> {
+    render(OfflinePage { ctx: Ctx { user: None, csrf: String::new(), active: "computer" } })
+}
+
 pub async fn not_found() -> AppError {
     AppError::NotFound
 }

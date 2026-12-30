@@ -9,15 +9,9 @@ use askama::Template;
 use axum::{
     extract::{ws::WebSocketUpgrade, Path, State},
     http::{header, HeaderMap},
-    response::{Html, IntoResponse, Response},
+    response::{Html, IntoResponse, Redirect, Response},
 };
 use serde_json::json;
-
-#[derive(Template)]
-#[template(path = "pages/play.html")]
-struct PlayPage {
-    ctx: Ctx,
-}
 
 #[derive(Template)]
 #[template(path = "pages/lobby.html")]
@@ -35,10 +29,9 @@ struct MatchPage {
     ice: String,
 }
 
-/// The choice between playing with friends and against the computer.
-pub async fn play(v: Visitor) -> Result<Html<String>, AppError> {
-    v.require()?;
-    render(PlayPage { ctx: Ctx::new(&v, "play") })
+/// Play is a menu with a submenu, not a page; old links go to the friends lobby.
+pub async fn play() -> Redirect {
+    Redirect::to("/play/friends")
 }
 
 pub async fn lobby(v: Visitor) -> Result<Html<String>, AppError> {

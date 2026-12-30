@@ -94,7 +94,7 @@
   });
   for (const id of ["#mode", "#seats"]) $(id).addEventListener("change", () => begin(false));
   $("#reset").addEventListener("click", () => begin(true));
-  /* Back goes from a board to the cards. From the cards the link itself leads to Play. */
+  /* Back goes from a board to the cards. From the cards the link itself leads to the dashboard. */
   $("#back").addEventListener("click", (e) => {
     if ($("#play").hidden) return;
     e.preventDefault();

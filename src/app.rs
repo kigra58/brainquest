@@ -1,5 +1,5 @@
 use crate::{config::Config, middleware, multiplayer::hub::Hub, routes, services::level::Levels};
-use axum::{extract::DefaultBodyLimit, middleware as axum_mw, Router};
+use axum::{routing::get, extract::DefaultBodyLimit, middleware as axum_mw, Router};
 use sqlx::SqlitePool;
 use std::sync::Arc;
 use tower_http::{
@@ -40,7 +40,8 @@ pub fn router(state: AppState) -> Router {
         .nest_service("/static", ServeDir::new("static"))
         // Served from the root so the service worker may control the offline page.
         .route_service("/sw.js", ServeFile::new("static/js/sw.js"))
-        .route_service("/offline", ServeFile::new("static/offline.html"))
+        // Outside the session layers: the page holds nothing personal and is cached for offline use.
+        .route("/offline", get(routes::offline))
         .layer(axum_mw::from_fn_with_state(state.clone(), middleware::security::headers))
         .layer(DefaultBodyLimit::max(64 * 1024))
         .layer(TraceLayer::new_for_http())

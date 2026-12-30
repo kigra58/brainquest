@@ -34,10 +34,13 @@
   });
 
   const markActive = () => {
-    document.querySelectorAll("#sidebar .nav-link").forEach((link) => {
-      const path = link.getAttribute("href");
+    document.querySelectorAll("#sidebar a.nav-link").forEach((link) => {
+      /* A game table has its own address under /play, and belongs to "Play with friends". */
+      const path = link.getAttribute("href").replace(/^\/play\/friends$/, "/play");
       link.classList.toggle("is-active", location.pathname === path || location.pathname.startsWith(`${path}/`));
     });
+    const play = document.querySelector("#sidebar .nav-group");
+    if (play && /^\/play(\/|$)/.test(location.pathname)) play.open = true;
     document.getElementById("sidebar")?.classList.remove("is-open");
     document.querySelector("[data-menu]")?.setAttribute("aria-expanded", "false");
   };
