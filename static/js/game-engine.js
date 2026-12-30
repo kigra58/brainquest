@@ -100,12 +100,20 @@
     submit(state);
   };
 
+  /* The button is an icon, so its state is a class and its name a tooltip. */
+  const showPause = (value) => {
+    const el = button("pause");
+    el.querySelector("path").setAttribute("d", value ? "M7 5l12 7-12 7z" : "M9 5v14M15 5v14");
+    el.title = value ? "Resume" : "Pause";
+    el.setAttribute("aria-label", el.title);
+  };
+
   const setPaused = async (value) => {
     if (done || !session || paused === value) return;
     paused = value;
     $("[data-paused]").hidden = !value;
     board.classList.toggle("is-hidden", value);
-    button("pause").textContent = value ? "Resume" : "Pause";
+    showPause(value);
     const result = await api(`${base}/pause`, { session_id: session.session_id, paused: value }, { keepalive: true });
     elapsed = result.elapsed;
   };
@@ -124,7 +132,7 @@
     hinted = [];
     $("[data-paused]").hidden = true;
     board.classList.remove("is-hidden");
-    button("pause").textContent = "Pause";
+    showPause(false);
     board.replaceChildren();
     renderer = window.BQ.renderers[slug](board, controller);
     state = session.state ?? renderer.initial(session.public);

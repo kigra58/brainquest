@@ -7,6 +7,7 @@
   <link rel="icon" href="/static/icons/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/css/app.css">
   <link rel="stylesheet" href="/static/css/multiplayer.css">
+  <link rel="stylesheet" href="/static/css/view3d.css">
   <script src="/static/js/boot.js"></script>
   <script src="/static/js/sfx.js" defer></script>
   <script src="/static/js/mp/rules.js" defer></script>
@@ -19,7 +20,7 @@
   <main class="page">
     <div class="row between wrap">
       <a class="brand" href="/"><img src="/static/icons/logo.svg" alt="" width="32" height="32"> BrainQuest</a>
-      <div class="row"><span class="badge" id="network">Online</span><button class="btn btn-ghost sound-btn" type="button" data-sound aria-pressed="false" aria-label="Mute game sounds" title="Mute game sounds"><svg class="nav-icon sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><svg class="nav-icon sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><a class="btn" href="/play/friends">Play with friends</a></div>
+      <div class="row"><span class="badge" id="network">Online</span><button class="btn btn-ghost view-btn" type="button" data-view-toggle aria-pressed="true" aria-label="3D view" title="3D view"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button><button class="btn btn-ghost sound-btn" type="button" data-sound aria-pressed="false" aria-label="Mute game sounds" title="Mute game sounds"><svg class="nav-icon sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><svg class="nav-icon sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><a class="btn" href="/play/friends">Play with friends</a></div>
     </div>
     <div class="row wrap">
       <a class="btn back-btn" href="/play" id="back" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>

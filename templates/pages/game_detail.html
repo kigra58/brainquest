@@ -27,27 +27,27 @@
 <div class="game" id="game" data-slug="{{ game.slug }}" data-difficulty="{{ difficulty }}" data-number="{{ number }}" data-daily="{{ daily }}">
   <section class="card stack">
     <div class="hud">
-      <div class="tile tile-cyan"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></svg><span class="label">Level</span><strong data-hud="level">–</strong></div>
+      <div class="tile tile-cyan"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg><span class="label">Level</span><strong data-hud="level">–</strong></div>
       <div class="tile tile-green"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="label">Time</span><strong data-hud="time">0:00</strong></div>
-      <div class="tile tile-red"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"/></svg><span class="label">Mistakes</span><strong data-hud="mistakes">0</strong></div>
+      <div class="tile tile-red"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg><span class="label">Mistakes</span><strong data-hud="mistakes">0</strong></div>
       <div class="tile tile-amber"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10z"/></svg><span class="label">Hints</span><strong data-hud="hints">0</strong></div>
-      <div class="tile tile-violet"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.300 1 6.1L12 17l-5.4 2.900 1-6.1-4.400-4.300 6.100-.900z"/></svg><span class="label">Score</span><strong data-hud="score">–</strong></div>
+      <div class="tile tile-violet"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4v3h-4z"/></svg><span class="label">Score</span><strong data-hud="score">–</strong></div>
     </div>
     <div class="row between wrap hint-row">
       <p class="status" data-status role="status">Loading puzzle…</p>
-      <button class="btn hint-btn" type="button" data-act="hint" title="Stuck? Get a hint. It lowers your score and XP."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10z"/></svg>Stuck? Get a hint</button>
+      <button class="btn call-btn hint-btn" type="button" data-act="hint" aria-label="Get a hint" title="Stuck? Get a hint. It lowers your score and XP."><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10z"/></svg></button>
     </div>
     <div class="board-wrap">
       <div class="board-area" data-board><div class="skeleton"></div></div>
       <div class="paused" data-paused hidden><strong>Paused</strong></div>
     </div>
     <div class="row wrap center">
-      <button class="btn" type="button" data-act="undo">Undo</button>
-      <button class="btn" type="button" data-act="redo">Redo</button>
-      <button class="btn" type="button" data-act="reset">Reset</button>
-      <button class="btn" type="button" data-act="pause">Pause</button>
-      <button class="btn btn-ghost" type="button" data-act="retry">Restart</button>
-      <button class="btn btn-ghost" type="button" data-act="next">Next puzzle</button>
+      <button class="btn call-btn" type="button" data-act="undo" aria-label="Undo" title="Undo"><svg class="call-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button class="btn call-btn" type="button" data-act="redo" aria-label="Redo" title="Redo"><svg class="call-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+      <button class="btn call-btn" type="button" data-act="reset" aria-label="Reset board" title="Reset board"><svg class="call-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20l-5-5L14 4l7 7-9 9zM8 10l7 7M8 20h13"/></svg></button>
+      <button class="btn call-btn" type="button" data-act="pause" aria-label="Pause" title="Pause"><svg class="call-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg></button>
+      <button class="btn call-btn" type="button" data-act="retry" aria-label="Restart puzzle" title="Restart puzzle"><svg class="call-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg></button>
+      <button class="btn call-btn" type="button" data-act="next" aria-label="Next puzzle" title="Next puzzle"><svg class="call-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l10 7-10 7zM19 5v14"/></svg></button>
     </div>
     <noscript><p class="alert alert-danger">Playing needs JavaScript.</p></noscript>
   </section>

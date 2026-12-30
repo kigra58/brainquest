@@ -1,7 +1,7 @@
 /* Keeps the offline play page usable without a connection. No personal pages are cached. */
-const CACHE = "bq-offline-v21";
+const CACHE = "bq-offline-v22";
 const SHELL = [
-  "/offline", "/static/css/app.css", "/static/css/multiplayer.css",
+  "/offline", "/static/css/app.css", "/static/css/multiplayer.css", "/static/css/view3d.css",
   "/static/css/fonts.css", "/static/css/reset.css", "/static/css/variables.css", "/static/css/typography.css",
   "/static/css/layout.css", "/static/css/components.css", "/static/css/utilities.css", "/static/css/settings.css",
   "/static/css/sidebar.css", "/static/css/motion.css", "/static/css/theme.css", "/static/css/light.css", "/static/css/responsive.css",

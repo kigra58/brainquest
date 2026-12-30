@@ -59,7 +59,7 @@
   .player-streak strong { color: #c2560a; }
 
   /* Puzzle screens. */
-  .hud .tile { background: #f4f2fd; border-color: #e0daf7; }
+  .hud .tile { background: #f4f2fd; border-color: #e0daf7; border-top-color: var(--tint); }
   .cell { background: #e6e1fa; border-color: #cbc3ef; }
   .cell.is-given { background: #fff; border-color: #b9afe8; box-shadow: 0 2px 0 #d3ccf4; }
   .cell.is-empty { background: transparent; }

@@ -1,0 +1,68 @@
+/* 3D view. Only looks change: the boards keep the same elements, so clicks and rules are untouched.
+   Switched by data-view="3d" on <html>, set in boot.js. */
+.view-btn svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.view-btn[aria-pressed="true"] { color: var(--primary); }
+
+/* The table: every flat board leans away from the player and gets a thick edge. */
+:root[data-view="3d"] { --tilt: 32deg; }
+:root[data-view="3d"] :is(.chess, .ludo, .reversi, .gomoku, .dots, .ttt, .cb-frame) { transform: perspective(1400px) rotateX(var(--tilt)); }
+:root[data-view="3d"] .mp-board > :is(.chess, .ludo, .reversi, .gomoku, .dots, .ttt) { width: min(90%, 520px); margin-block: -1% 36px; }
+:root[data-view="3d"] .mp-board > .ludo { width: min(90%, 600px); }
+:root[data-view="3d"] .cb-frame { margin: 0 4% 22px; box-shadow: inset 0 0 0 2px #a9764a, 0 16px 0 #2c1a0c, 0 36px 40px rgb(0 0 0 / .5); }
+:root[data-view="3d"] .checkers { box-shadow: inset 0 0 0 2px #2a180c, 0 0 0 2px #a9764a, 0 16px 0 #3a2412, 0 36px 40px rgb(0 0 0 / .5); }
+:root[data-view="3d"] .ludo { box-shadow: 0 0 0 3px #b9813f, 0 16px 0 #4d2d12, 0 36px 40px rgb(0 0 0 / .5), inset 0 0 18px rgb(122 74 33 / .25); }
+:root[data-view="3d"] .reversi { box-shadow: 0 0 0 2px #a9764a, inset 0 0 24px rgb(0 0 0 / .45), 0 16px 0 #2c1a0c, 0 36px 40px rgb(0 0 0 / .5); }
+:root[data-view="3d"] .gomoku { box-shadow: 0 0 0 2px #b9813f, 0 16px 0 #4d3018, 0 36px 40px rgb(0 0 0 / .5); }
+:root[data-view="3d"] .dots { box-shadow: inset 0 0 0 1px var(--border), 0 14px 0 color-mix(in srgb, var(--surface-2) 55%, #000), 0 32px 40px rgb(0 0 0 / .4); }
+
+/* Chess pieces and Ludo tokens stand upright on the tilted board. */
+:root[data-view="3d"] :is(.cb-frame, .cb-board, .cb-pieces, .cb-piece, .ludo) { transform-style: preserve-3d; }
+:root[data-view="3d"] .cb-board { overflow: visible; }
+:root[data-view="3d"] .cb-pieces { transform: translateZ(1px); }
+:root[data-view="3d"] .cb-piece .art { transform-origin: 50% 90%; transform: translateZ(1px) rotateX(calc(-1 * var(--tilt))) scale(1.18); filter: drop-shadow(3px 2px 2px rgb(0 0 0 / .5)); }
+:root[data-view="3d"] .ludo .token { aspect-ratio: 3 / 4; translate: -50% -82%; border-width: 1px; border-radius: 50% 50% 38% 38% / 40% 40% 22% 22%; transform-origin: 50% 100%; transform: translateZ(2px) rotateX(calc(-1 * var(--tilt))); box-shadow: 0 3px 0 var(--d), 0 6px 6px rgb(0 0 0 / .45); background: linear-gradient(90deg, var(--d), var(--c) 35%, var(--c) 55%, var(--d)); }
+/* The pawn's head. */
+:root[data-view="3d"] .ludo .token::after { inset: -34% 8% auto; aspect-ratio: 1; border: 1px solid #fff; background: radial-gradient(circle at 34% 28%, #fff 0 8%, var(--c) 36%, var(--d) 100%); }
+
+/* Flat counters become solid discs. */
+:root[data-view="3d"] .man { translate: 0 -5px; }
+:root[data-view="3d"] .man.red { box-shadow: 0 3px 0 #a31c23, 0 6px 0 #7d1319, 0 9px 0 #5c0d12, 0 12px 8px rgb(0 0 0 / .45), inset 0 0 0 4px rgb(255 255 255 / .2); }
+:root[data-view="3d"] .man.black { box-shadow: 0 3px 0 #10131f, 0 6px 0 #070a13, 0 9px 0 #010206, 0 12px 8px rgb(0 0 0 / .45), inset 0 0 0 4px rgb(255 255 255 / .14); }
+:root[data-view="3d"] .checkers .sq.selected .man { translate: 0 -13px; }
+:root[data-view="3d"] .man.ghost { translate: 0 0; }
+:root[data-view="3d"] .disc { translate: 0 -3px; }
+:root[data-view="3d"] .disc.d1 { box-shadow: 0 3px 0 #05060c, 0 5px 0 #000, 0 8px 6px rgb(0 0 0 / .5); }
+:root[data-view="3d"] .disc.d2 { box-shadow: 0 3px 0 #a9afc0, 0 5px 0 #858b9e, 0 8px 6px rgb(0 0 0 / .45); }
+:root[data-view="3d"] .gomoku .disc { translate: 0 -2px; }
+
+/* Four in a Row stands upright already, so it turns a little to show its side. */
+:root[data-view="3d"] .four { transform: perspective(1200px) rotateX(10deg) rotateY(-16deg); width: min(92%, 520px); margin-bottom: 24px; box-shadow: inset 0 2px 0 rgb(255 255 255 / .3), 6px 4px 0 #1b2f80, 12px 8px 0 #17286b, 18px 12px 0 #101d50, 26px 30px 40px rgb(0 0 0 / .5); }
+:root[data-view="3d"] .hole { box-shadow: inset 4px 5px 8px rgb(0 0 0 / .65), inset -1px -2px 0 rgb(255 255 255 / .18); }
+:root[data-view="3d"] .hole:is(.p1, .p2) { box-shadow: inset -5px -6px 8px rgb(0 0 0 / .35), inset 3px 4px 4px rgb(255 255 255 / .35); }
+:root[data-view="3d"] .hole.last { box-shadow: 0 0 0 3px #fff, inset -5px -6px 8px rgb(0 0 0 / .35); }
+
+:root[data-view="3d"] .mark { box-shadow: 0 10px 0 color-mix(in srgb, var(--surface-2) 50%, #000), 0 18px 18px rgb(0 0 0 / .35); }
+:root[data-view="3d"] .mark svg { translate: 0 -5px; filter: drop-shadow(0 6px 0 rgb(0 0 0 / .45)) drop-shadow(0 0 8px currentColor); }
+:root[data-view="3d"] .dot-point { box-shadow: 0 3px 0 color-mix(in srgb, var(--text) 45%, #000), 0 6px 6px rgb(0 0 0 / .45); translate: 0 -2px; }
+:root[data-view="3d"] .box[class*="owner"] { box-shadow: 0 6px 0 color-mix(in srgb, var(--o) 55%, #000); translate: 0 -4px; }
+:root[data-view="3d"] .edge[class*="owner"] { box-shadow: 0 4px 0 color-mix(in srgb, var(--o) 55%, #000); }
+
+/* A chunkier die. */
+:root[data-view="3d"] .die { transform: perspective(400px) rotateX(16deg) rotateY(-16deg); box-shadow: 4px 4px 0 #b9bfd0, 8px 8px 0 #9aa1b5, 12px 14px 14px rgb(0 0 0 / .35); margin-right: var(--space-2); }
+
+/* Puzzles: blocks on a gently tilted tray. State rings are passed in so the depth is kept. */
+:root[data-view="3d"] .board-area .board { transform: perspective(1400px) rotateX(20deg); gap: 6px; padding-bottom: 6px; }
+:root[data-view="3d"] .board .cell { --edge: color-mix(in srgb, var(--border) 60%, #000); box-shadow: var(--ring, inset 0 0 0 0 transparent), 0 5px 0 var(--edge), 0 9px 9px rgb(0 0 0 / .3); }
+:root[data-view="3d"] .board .cell.is-selected { --ring: inset 0 0 0 3px var(--primary); translate: 0 -3px; }
+:root[data-view="3d"] .board .cell.is-bad { --ring: inset 0 0 0 3px var(--danger); }
+:root[data-view="3d"] .board .cell:active { translate: 0 3px; box-shadow: var(--ring, inset 0 0 0 0 transparent), 0 2px 0 var(--edge); }
+:root[data-view="3d"] .board .cell.is-empty { box-shadow: inset 0 4px 8px rgb(0 0 0 / .3); }
+:root[data-view="3d"] :is(.keypad .btn, .piece, .clue, .rung) { box-shadow: 0 5px 0 color-mix(in srgb, var(--border) 60%, #000), 0 9px 10px rgb(0 0 0 / .25); }
+:root[data-view="3d"] :is(.clues, .ladder) { transform: perspective(900px) rotateX(10deg); gap: var(--space-3); }
+:root[data-view="3d"] .shape i[class*="region-"] { box-shadow: 0 3px 0 rgb(0 0 0 / .35); }
+
+/* Phones: a flatter angle keeps small squares easy to tap. */
+@media (max-width: 520px) {
+  :root[data-view="3d"] { --tilt: 24deg; }
+  :root[data-view="3d"] .mp-board > :is(.chess, .ludo, .reversi, .gomoku, .dots, .ttt) { width: 92%; }
+}

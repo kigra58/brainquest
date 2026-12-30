@@ -28,7 +28,7 @@
   };
   const added = (before, after) => after.flatMap((v, i) => (v && before && !before[i] ? [i] : []));
 
-  const centre = (node) => { const b = node.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, w: b.width }; };
+  const centre = (node) => ({ x: node.offsetLeft + node.offsetWidth / 2, y: node.offsetTop + node.offsetHeight / 2, w: node.offsetWidth });
 
   /* A burst of coloured pieces from a point inside `host`. */
   const burst = (host, x, y, count, spread) => {

@@ -70,10 +70,11 @@ em { font-style: normal; color: var(--primary); }
 p.center { display: block; }
 
 /* Puzzle screen: stat tiles and bold region outlines. */
-.hud .tile { justify-items: center; gap: var(--space-1); padding: var(--space-3) var(--space-1); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
-.tile .nav-icon { color: var(--primary); }
-.tile-green .nav-icon { color: var(--success); } .tile-red .nav-icon { color: var(--danger); }
-.tile-amber .nav-icon { color: var(--warning); } .tile-violet .nav-icon { color: var(--secondary); }
+/* Stat tiles: a round tinted badge for each icon, and the same tint along the top edge. */
+.hud .tile { --tint: var(--primary); justify-items: center; align-content: start; gap: var(--space-1); padding: var(--space-3) var(--space-1); border: 1px solid var(--border); border-top: 3px solid var(--tint); border-radius: var(--radius); background: var(--surface-2); }
+.hud .tile-green { --tint: var(--success); } .hud .tile-red { --tint: var(--danger); }
+.hud .tile-amber { --tint: var(--warning); } .hud .tile-violet { --tint: var(--secondary); }
+.hud .tile .nav-icon { box-sizing: border-box; width: 2.75rem; height: 2.75rem; padding: 0.6rem; border-radius: 50%; color: var(--tint); background: color-mix(in srgb, var(--tint) 16%, transparent); }
 .hud strong { font-size: var(--text-lg); }
 .board-regions { gap: 0; border: 4px solid #16233a; border-radius: var(--radius-sm); overflow: hidden; }
 .board-regions .cell { border: 0; border-radius: 0; border-right: 1px solid rgb(22 35 58 / .35); border-bottom: 1px solid rgb(22 35 58 / .35); }
@@ -91,5 +92,5 @@ p.center { display: block; }
 
 /* Hint button sits above the puzzle board so a stuck player sees it. */
 .hint-row .status { flex: 1 1 12rem; margin: 0; }
-.hint-btn { flex: none; margin-inline-start: auto; gap: .5rem; border-color: var(--warning); color: var(--warning); }
-.hint-btn .nav-icon { width: 1.1rem; height: 1.1rem; }
+.hint-btn { flex: none; margin-inline-start: auto; border-color: var(--warning); color: var(--warning); }
+.hint-btn .nav-icon { width: 1.35rem; height: 1.35rem; }
