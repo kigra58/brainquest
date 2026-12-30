@@ -5,7 +5,7 @@
 {% if saved %}<p class="alert alert-success" role="status">Name saved.</p>{% endif %}
 <section class="card player">
   <div class="player-top">
-    <p class="player-streak"><span class="flame" aria-hidden="true">🔥</span><strong>{{ overview.current_streak }}</strong><span class="small muted">day streak</span></p>
+    <p class="player-streak"><span class="flame" aria-hidden="true">🔥</span><strong>{{ overview.current_streak }}</strong><span class="small muted">{{ "day streak"|caps }}</span></p>
     <div class="grow">
       <div class="progress progress-xl" role="progressbar" aria-valuenow="{{ overview.level.percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width: {{ overview.level.percent }}%"></span></div>
       <p class="small muted center">Level up: {{ overview.level.percent }}% · {{ overview.level.total_xp }} XP</p>

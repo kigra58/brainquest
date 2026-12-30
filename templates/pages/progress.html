@@ -4,14 +4,14 @@
 <h1>Progress</h1>
 {% include "components/level_badge.html" %}
 <section class="card history-card">
-  <h2>Activity history</h2>
+  <h2>{{ "Activity history"|caps }}</h2>
   {% include "components/heatmap.html" %}
 </section>
 <div class="grid grid-4">
-  <div class="card tally"><p><strong class="num">{{ total_games }}</strong> games</p><span class="muted">last 12 weeks</span></div>
+  <div class="card tally"><p><strong class="num">{{ total_games }}</strong> games</p><span class="muted">{{ "last 12 weeks"|caps }}</span></div>
   <div class="card tally"><p><strong class="num">{{ active_days }}</strong> days</p><span class="muted">out of {{ shown_days }}</span></div>
   <div class="card tally"><p><strong class="num">{{ rate }}</strong> %</p><span class="muted">days played</span></div>
-  <div class="card tally"><p><strong class="num">{{ overview.current_streak }}</strong> days</p><span class="muted">current streak</span></div>
+  <div class="card tally"><p><strong class="num">{{ overview.current_streak }}</strong> days</p><span class="muted">{{ "current streak"|caps }}</span></div>
 </div>
 <div class="grid grid-2">
   <section class="card trend">
@@ -30,7 +30,7 @@
   </section>
 </div>
 <section class="card">
-  <h2>Streak milestones</h2>
+  <h2>{{ "Streak milestones"|caps }}</h2>
   <div class="row wrap">{% for m in milestones %}<span class="badge{% if m.1 %} badge-success{% endif %}">{% if m.1 %}✓ {% endif %}{{ m.0 }} days</span>{% endfor %}</div>
 </section>
 <section class="card">

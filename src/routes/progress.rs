@@ -4,6 +4,7 @@ use crate::{
     errors::{ApiError, AppError},
     middleware::authentication::Visitor,
     services::{achievement, stats, streak},
+    utils::filters,
 };
 use askama::Template;
 use axum::{extract::State, response::Html, Json};

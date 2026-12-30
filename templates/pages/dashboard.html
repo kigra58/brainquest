@@ -8,14 +8,14 @@
 </header>
 <div class="focus">
   <section class="card xp-card">
-    <h2>XP progress</h2>
+    <h2>{{ "XP progress"|caps }}</h2>
     <div class="level-ring ring-xl" style="--p: {{ overview.level.percent }}"><span class="small muted">Level</span><strong>{{ overview.level.level }}</strong></div>
     <p><strong>Level {{ overview.level.level }}</strong> · <em>{{ overview.level.total_xp }} XP</em></p>
     <p class="small muted">{{ overview.level.to_next }} XP to level {{ overview.level.level + 1 }}</p>
   </section>
   <section class="card">
-    <h2>12-week activity</h2>
-    <p class="streak-line"><span class="flame" aria-hidden="true">🔥</span><em>{{ overview.current_streak }}</em> day streak</p>
+    <h2>{{ "12-week activity"|caps }}</h2>
+    <p class="streak-line"><span class="flame" aria-hidden="true">🔥</span><em>{{ overview.current_streak }}</em> {{ "day streak"|caps }}</p>
     {% include "components/heatmap.html" %}
   </section>
   <section class="card next-up">
@@ -34,7 +34,7 @@
   {% include "components/progress_card.html" %}
 </div>
 <section class="card">
-  <h2>This week</h2>
+  <h2>{{ "This week"|caps }}</h2>
   <div class="chart">
     {% for d in week %}
     <div class="bar" title="{{ d.date }}: {{ d.games }} games, {{ d.xp }} XP">

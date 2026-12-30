@@ -242,12 +242,23 @@
     if (!panel.hidden && tab === "calls") send({ type: "callhistory" });
   };
 
+  /* A green or grey dot before the name, in place of the words. */
+  const showPresence = (item, isOnline) => {
+    const state = isOnline ? "Online" : "Offline";
+    const dot = make("span", `presence-dot${isOnline ? " is-online" : ""}`);
+    dot.title = state;
+    dot.setAttribute("role", "img");
+    dot.setAttribute("aria-label", state);
+    item.querySelector("strong").prepend(dot);
+    return item;
+  };
+
   const online = () => list(data.online.map((p) => {
     const action = p.relation === "friend" ? [icon(CHAT, `Chat with ${p.name}`, () => openChat(p))]
       : p.relation === "sent" ? [make("span", "badge", "Request sent")]
       : p.relation === "received" ? [button("Accept", () => send({ type: "friendrespond", from: p.id, accept: true }), "btn btn-primary")]
       : [button("Add friend", () => send({ type: "friendrequest", to: p.id }), "btn btn-primary")];
-    return row(p.name, p.relation === "friend" ? "Friend · online" : "Online", ...action);
+    return showPresence(row(p.name, p.relation === "friend" ? "Friend" : "", ...action), true);
   }), "Nobody else is online right now.");
 
   const friends = () => {
@@ -273,13 +284,7 @@
           setTimeout(() => b.classList.remove("btn-danger"), 4000);
         }));
       item.classList.add("is-friend");
-      const state = f.online ? "Online" : "Offline";
-      const dot = make("span", `presence-dot${f.online ? " is-online" : ""}`);
-      dot.title = state;
-      dot.setAttribute("role", "img");
-      dot.setAttribute("aria-label", state);
-      item.querySelector("strong").prepend(dot);
-      return item;
+      return showPresence(item, f.online);
     }), "No friends yet. Add someone from the Online tab."));
     return box;
   };

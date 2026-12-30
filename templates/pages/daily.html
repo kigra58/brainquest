@@ -10,7 +10,7 @@
   {% else %}<a class="btn btn-primary" href="/games/{{ challenge.slug }}?daily=1">Play today's challenge</a>{% endif %}
 </section>
 <section class="card">
-  <h2>Weekly collection: {{ week_done }} / 5</h2>
+  <h2>{{ "Weekly collection"|caps }}: {{ week_done }} / 5</h2>
   <p class="muted">Finish five daily challenges in one week for 75 bonus XP.</p>
   <div class="week">
     {% for d in week %}<div class="day{% if d.done %} is-done{% endif %}{% if d.is_today %} is-today{% endif %}"><span>{{ d.label }}</span><strong>{% if d.done %}✓{% else %}·{% endif %}</strong></div>{% endfor %}

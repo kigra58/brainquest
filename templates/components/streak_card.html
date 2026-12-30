@@ -1,10 +1,10 @@
 <div class="card stat">
-  <span class="label">Current streak</span>
+  <span class="label">{{ "Current streak"|caps }}</span>
   <strong class="num">{{ overview.current_streak }}</strong>
   <span class="small muted">{% if overview.done_today %}Done for today{% else %}Solve one puzzle today{% endif %}</span>
 </div>
 <div class="card stat">
-  <span class="label">Longest streak</span>
+  <span class="label">{{ "Longest streak"|caps }}</span>
   <strong class="num">{{ overview.longest_streak }}</strong>
   <span class="small muted">{% if let Some(m) = overview.next_milestone %}Next reward at {{ m }} days{% else %}Every milestone reached{% endif %}</span>
 </div>

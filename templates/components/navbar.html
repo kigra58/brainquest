@@ -12,10 +12,6 @@
     <button class="btn btn-ghost theme-btn" type="button" data-theme-toggle data-choice="dark" aria-label="Theme: dark" title="Theme: dark"><svg class="nav-icon theme-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="nav-icon theme-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><svg class="nav-icon theme-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
     {% if let Some(name) = ctx.user %}
     <a class="badge" href="/profile">{{ name }}</a>
-    <form method="post" action="/auth/logout">
-      <input type="hidden" name="csrf" value="{{ ctx.csrf }}">
-      <button class="btn btn-ghost logout-btn" aria-label="Log out" title="Log out"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5v16h4M15 8l4 4-4 4M19 12H9"/></svg></button>
-    </form>
     {% else %}
     <a class="btn btn-ghost" href="/login">Log in</a>
     <a class="btn btn-primary" href="/register">Sign up</a>

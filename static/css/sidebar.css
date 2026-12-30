@@ -15,7 +15,7 @@
 .shell { transition: grid-template-columns var(--speed); }
 /* Icon-only rail, desktop widths only; small screens use the slide-out menu. */
 @media (min-width: 861px) {
-  .sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; }
   :root[data-sidebar="collapsed"] .shell { grid-template-columns: 76px minmax(0, 1fr); }
   :root[data-sidebar="collapsed"] .sidebar { padding-inline: var(--space-3); }
   :root[data-sidebar="collapsed"] .sidebar-head { flex-direction: column; }
@@ -24,3 +24,5 @@
   :root[data-sidebar="collapsed"] .collapse-btn .nav-icon { transform: rotate(180deg); }
 }
 @media (max-width: 860px) { .collapse-btn { display: none; } .sidebar .collapse-btn { display: none; } }
+/* Log out stays at the bottom left of the menu. */
+.sidebar-foot { margin-top: auto; padding-top: var(--space-4); }

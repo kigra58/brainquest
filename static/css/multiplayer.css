@@ -379,7 +379,7 @@ input[type="checkbox"].switch:focus-visible { outline: 2px solid var(--primary);
 .online-toggle { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; cursor: pointer; }
 .online-toggle span { min-width: 3.5rem; }
 @media (max-width: 640px) { .online-toggle span { position: absolute; width: 1px; min-width: 0; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-button.nav-link { width: 100%; border: 0; background: none; font: inherit; cursor: pointer; text-align: left; }
+button.nav-link { width: 100%; border: 0; background: none; font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
 .social { position: fixed; z-index: var(--z-tooltip); top: 0; right: 0; bottom: 0; width: min(100%, 420px); display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--border); box-shadow: var(--shadow-lg); }
 .social[hidden], .count-badge[hidden] { display: none; }
 .social-head { display: flex; justify-content: space-between; gap: var(--space-2); padding: var(--space-3); border-bottom: 1px solid var(--border); }
