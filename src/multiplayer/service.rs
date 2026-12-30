@@ -31,7 +31,7 @@ async fn load(conn: &mut SqliteConnection, id: &str) -> AppResult<Match> {
 
 async fn players(conn: &mut SqliteConnection, id: &str) -> sqlx::Result<Vec<(i64, u8, String)>> {
     sqlx::query_as(
-        "SELECT u.id, p.seat, u.username FROM match_players p JOIN users u ON u.id = p.user_id \
+        "SELECT u.id, p.seat, upper(substr(u.username, 1, 1)) || substr(u.username, 2) AS username FROM match_players p JOIN users u ON u.id = p.user_id \
          WHERE p.match_id = ? ORDER BY p.seat",
     )
     .bind(id)
@@ -247,6 +247,32 @@ pub async fn leave(pool: &SqlitePool, user: i64, id: &str) -> AppResult<()> {
     Ok(())
 }
 
+/// Records that a player wants a new game. It starts over, returning `true`,
+/// once everyone at the table has asked. A move clears the requests.
+pub async fn restart(pool: &SqlitePool, user: i64, id: &str) -> AppResult<bool> {
+    let mut tx = pool.begin_with("BEGIN IMMEDIATE").await?;
+    let m = load(&mut tx, id).await?;
+    let seat = seat_of(&mut tx, id, user).await?;
+    let mut state: Value = serde_json::from_str(&m.state)?;
+    if m.status == "waiting" || state.is_null() {
+        return Err(AppError::bad("The game has not started"));
+    }
+    let mut asked: Vec<u8> = serde_json::from_value(state["restart"].clone()).unwrap_or_default();
+    if !asked.contains(&seat) {
+        asked.push(seat);
+    }
+    let count = players(&mut tx, id).await?.len();
+    let fresh = asked.len() >= count;
+    if fresh {
+        state = rules_of(&m.game)?.new_state(count as u8);
+    } else {
+        state["restart"] = json!(asked);
+    }
+    save_state(&mut tx, id, &state).await?;
+    tx.commit().await?;
+    Ok(fresh)
+}
+
 #[derive(Serialize, sqlx::FromRow)]
 pub struct ChatLine {
     pub from: String,
@@ -256,7 +282,7 @@ pub struct ChatLine {
 
 async fn history(conn: &mut SqliteConnection, room: Option<&str>) -> sqlx::Result<Vec<ChatLine>> {
     let mut lines: Vec<ChatLine> = sqlx::query_as(
-        "SELECT u.username AS \"from\", c.body AS text, c.created_at AS at FROM chat_messages c \
+        "SELECT upper(substr(u.username, 1, 1)) || substr(u.username, 2) AS \"from\", c.body AS text, c.created_at AS at FROM chat_messages c \
          JOIN users u ON u.id = c.user_id WHERE c.match_id IS ? ORDER BY c.id DESC LIMIT ?",
     )
     .bind(room)
@@ -290,7 +316,7 @@ pub async fn chat(
         .bind(&at)
         .execute(&mut *tx)
         .await?;
-    let from: String = sqlx::query_scalar("SELECT username FROM users WHERE id = ?")
+    let from: String = sqlx::query_scalar("SELECT upper(substr(username, 1, 1)) || substr(username, 2) FROM users WHERE id = ?")
         .bind(user)
         .fetch_one(&mut *tx)
         .await?;
@@ -346,7 +372,7 @@ struct Table {
 
 const TABLES: &str = "SELECT m.id, m.code, m.game, m.seats, m.status, \
     (SELECT COUNT(*) FROM match_players x WHERE x.match_id = m.id) AS taken, \
-    u.username AS host, u.id AS host_id FROM matches m \
+    upper(substr(u.username, 1, 1)) || substr(u.username, 2) AS host, u.id AS host_id FROM matches m \
     JOIN match_players h ON h.match_id = m.id AND h.seat = 0 JOIN users u ON u.id = h.user_id";
 
 /// Open public tables, the viewer's own games, who is online and the lobby chat.

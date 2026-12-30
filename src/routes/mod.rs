@@ -62,6 +62,7 @@ pub fn router() -> Router<AppState> {
         .route("/achievements", get(progress::achievements))
         .route("/leaderboard", get(leaderboard::page))
         .route("/profile", get(profile::profile))
+        .route("/profile/name", post(profile::name))
         .route("/settings", get(profile::settings))
         .route("/settings/timezone", post(profile::timezone))
         .route("/login", get(auth::login_page))

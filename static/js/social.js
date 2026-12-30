@@ -18,6 +18,7 @@
   const CAMERA = '<rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="M15 10.5l6-3.5v10l-6-3.5"/>';
   const CHAT = '<path d="M4 5h16v11H9l-5 4z"/>';
   const PLAY = '<path d="M7 5l12 7-12 7z"/>';
+  const HANGUP = '<path d="M3 15v-2.5c5-5 13-5 18 0V15l-4 1-1-3c-2.7-1-5.3-1-8 0l-1 3z"/>';
   const REMOVE = '<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>';
   const TABS = [["online", "Online"], ["friends", "Friends"], ["alerts", "Alerts"], ["calls", "Calls"]];
   const CATEGORIES = [["all", "All"], ["friend", "Friends"], ["game", "Games"], ["chat", "Chat"], ["call", "Calls"]];
@@ -35,6 +36,20 @@
     socket.send(JSON.stringify(message));
     return true;
   };
+
+  /* The switch in the top bar: on shows you to others, off appears offline. */
+  const toggle = document.querySelector("[data-online-toggle]");
+  const badge = document.querySelector("[data-network]");
+  const showStatus = () => {
+    const connected = socket?.readyState === WebSocket.OPEN;
+    if (toggle) toggle.checked = !hidden();
+    if (badge) badge.textContent = !connected ? "Reconnecting" : hidden() ? "Offline" : "Online";
+  };
+  toggle?.addEventListener("change", () => {
+    try { localStorage.setItem("bq-hidden", toggle.checked ? "0" : "1"); } catch { /* storage blocked */ }
+    if (socket?.readyState === WebSocket.OPEN) send({ type: "status", hidden: !toggle.checked });
+    showStatus();
+  });
 
   /* The panel. */
   const panel = make("aside", "social");
@@ -108,7 +123,10 @@
     if (!stream) { outgoing = null; return; }
     holder.stream = stream;
     if (!send({ type: "call", to: friend.id, kind })) return dropOutgoing();
-    ask(`Calling ${friend.name}…`, [button("Cancel", () => { if (holder.id) send({ type: "callend", call: holder.id }); dropOutgoing(); }, "btn btn-danger")]);
+    holder.silence = window.BQSfx?.ringback();
+    ask(friend.name, kind === "video" ? "Video calling…" : "Calling…", [
+      choice(HANGUP, "Cancel", () => { if (holder.id) send({ type: "callend", call: holder.id }); dropOutgoing(); }, "btn btn-danger"),
+    ]);
     holder.timer = setTimeout(() => {
       if (holder.id) send({ type: "callend", call: holder.id });
       dropOutgoing(`${friend.name} did not answer`);
@@ -117,24 +135,71 @@
   const dropOutgoing = (message) => {
     if (!outgoing) return;
     clearTimeout(outgoing.timer);
+    outgoing.silence?.();
     outgoing.stream?.getTracks().forEach((t) => t.stop());
     outgoing = null;
     dialog.close();
     if (message) BQ.toast(message);
   };
 
+  /* Chosen from a game table: who to call, whether or not they are at the table. */
+  const picker = make("dialog", "call-pick card stack");
+  picker.setAttribute("aria-label", "Start a call");
+  document.body.append(picker);
+  picker.addEventListener("click", (e) => { if (e.target === picker) picker.close(); }); // the backdrop
+  let joinTable = null;
+  const drawPicker = () => {
+    const top = make("div", "row between");
+    const cross = button("✕", () => picker.close(), "btn btn-ghost");
+    cross.setAttribute("aria-label", "Close");
+    top.append(make("h2", "", "Start a call"), cross);
+    const friends = [...data.friends].sort((a, b) => Number(b.online) - Number(a.online));
+    const rows = friends.map((f) => {
+      const call = (kind) => () => { picker.close(); placeCall(f, kind); };
+      const item = row(f.name, f.online ? "Online" : "Offline",
+        icon(PHONE, `Voice call ${f.name}`, call("voice")), icon(CAMERA, `Video call ${f.name}`, call("video")));
+      const dot = make("span", `presence-dot${f.online ? " is-online" : ""}`);
+      dot.setAttribute("aria-hidden", "true");
+      item.querySelector("strong").prepend(dot);
+      return item;
+    });
+    picker.replaceChildren(top,
+      button("Join the table call", () => { picker.close(); joinTable?.(); }, "btn btn-primary"),
+      make("p", "small muted", "Or call a friend"),
+      list(rows, "No friends yet. Add people from the Friends button in the top bar."));
+  };
+  window.BQSocial = {
+    pickCall(join) {
+      joinTable = join;
+      drawPicker();
+      picker.showModal();
+      if (socket?.readyState === WebSocket.OPEN) send({ type: "social" }); // fresh presence
+    },
+  };
+  window.addEventListener("popstate", () => picker.close());
+
   /* One small window for "calling" and "someone is calling you". */
   const dialog = make("dialog", "call-ask card stack");
   dialog.addEventListener("cancel", (e) => e.preventDefault());
   document.body.append(dialog);
-  const ask = (title, actions) => {
-    const buttons = make("div", "row center wrap");
+  BQCall.draggable(dialog);
+  const ask = (name, what, actions) => {
+    const buttons = make("div", "call-choices");
     buttons.append(...actions);
-    dialog.replaceChildren(make("h2", "", title), buttons);
+    const face = make("span", "call-face", [...name][0]?.toUpperCase() || "?");
+    face.setAttribute("aria-hidden", "true");
+    dialog.replaceChildren(face, make("h2", "", name), make("p", "muted", what), buttons);
     if (!dialog.open) dialog.showModal();
+  };
+  /* A round button with its name under it. */
+  const choice = (path, label, onClick, className) => {
+    const box = make("div", "call-choice");
+    box.append(icon(path, label, onClick, className), make("span", "small", label));
+    return box;
   };
   const stopRinging = () => {
     if (!ringing) return;
+    ringing.silence?.();
     clearTimeout(ringing.timer);
     ringing = null;
     if (!outgoing) dialog.close();
@@ -142,16 +207,18 @@
   const ring = (msg) => {
     if (ringing || outgoing) return;
     const holder = ringing = { id: msg.call, name: msg.name };
-    ask(`${msg.name} is ${msg.kind === "video" ? "video " : ""}calling you`, [
-      button("Accept", async () => {
+    ask(msg.name, `Incoming ${msg.kind === "video" ? "video" : "voice"} call`, [
+      choice(msg.kind === "video" ? CAMERA : PHONE, "Accept", async () => {
+        holder.silence?.();
         const stream = await BQCall.media(msg.kind === "video");
         if (ringing !== holder) return stream?.getTracks().forEach((t) => t.stop());
         if (!stream) return send({ type: "callanswer", call: msg.call, accept: false });
         holder.stream = stream;
         send({ type: "callanswer", call: msg.call, accept: true });
-      }, "btn btn-primary"),
-      button("Decline", () => { send({ type: "callanswer", call: msg.call, accept: false }); stopRinging(); }, "btn btn-danger"),
+      }, "btn call-accept"),
+      choice(HANGUP, "Reject", () => { send({ type: "callanswer", call: msg.call, accept: false }); stopRinging(); }, "btn btn-danger"),
     ]);
+    holder.silence = window.BQSfx?.ringtone();
     holder.timer = setTimeout(stopRinging, 35000);
   };
 
@@ -164,8 +231,9 @@
       else stream?.getTracks().forEach((t) => t.stop());
     } else if (outgoing?.id === call) {
       if (status === "answered") {
-        const { stream, name, timer } = outgoing;
+        const { stream, name, timer, silence } = outgoing;
         clearTimeout(timer);
+        silence?.();
         outgoing = null;
         dialog.close();
         BQCall.direct({ callId: call, name, stream });
@@ -191,7 +259,7 @@
       box.append(make("h3", "", "Your friends"));
     }
     box.append(list(data.friends.map((f) => {
-      const item = row(f.name, `${f.online ? "Online" : "Offline"}${f.unread ? ` · ${f.unread} unread` : ""}`,
+      const item = row(f.name, f.unread ? `${f.unread} unread` : "",
         icon(CHAT, `Chat with ${f.name}`, () => openChat(f)),
         icon(PHONE, `Voice call ${f.name}`, () => placeCall(f, "voice")),
         icon(CAMERA, `Video call ${f.name}`, () => placeCall(f, "video")),
@@ -205,6 +273,12 @@
           setTimeout(() => b.classList.remove("btn-danger"), 4000);
         }));
       item.classList.add("is-friend");
+      const state = f.online ? "Online" : "Offline";
+      const dot = make("span", `presence-dot${f.online ? " is-online" : ""}`);
+      dot.title = state;
+      dot.setAttribute("role", "img");
+      dot.setAttribute("aria-label", state);
+      item.querySelector("strong").prepend(dot);
       return item;
     }), "No friends yet. Add someone from the Online tab."));
     return box;
@@ -318,7 +392,7 @@
   }
 
   const handle = (msg) => {
-    if (msg.type === "social") { data = msg.data; render(); }
+    if (msg.type === "social") { data = msg.data; render(); if (picker.open) drawPicker(); }
     else if (msg.type === "notifications") { notices = msg.items; render(); }
     else if (msg.type === "calls") { calls = msg.items; render(); }
     else if (msg.type === "messages" && chatWith?.id === msg.with) { lines = msg.lines; drawLog(); }
@@ -328,7 +402,10 @@
       if (msg.line.from === msg.with) send({ type: "messages", with: msg.with }); // marks it read
     } else if (msg.type === "notify") {
       const reading = msg.item.category === "chat" && chatWith?.id === msg.item.actor && !panel.hidden;
-      if (!reading && !(msg.item.category === "call" && ringing)) BQ.toast(msg.item.body);
+      if (!reading && !(msg.item.category === "call" && ringing)) {
+        BQ.toast(msg.item.body);
+        window.BQSfx?.chime();
+      }
       if (!panel.hidden && tab === "alerts") send({ type: "notifications" });
     } else if (msg.type === "ring") ring(msg);
     else if (msg.type === "calling") {
@@ -343,17 +420,23 @@
     }
   };
 
+  /* Names, and notices that start with one, are shown with a capital first letter. */
+  const capital = (key, value) => (key === "name" || key === "body") && typeof value === "string"
+    ? value.charAt(0).toUpperCase() + value.slice(1) : value;
+
   const connect = () => {
     socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
     socket.addEventListener("open", () => {
       delay = 1000;
       send({ type: "status", hidden: hidden() });
       send({ type: "social" });
+      showStatus();
     });
-    socket.addEventListener("message", (e) => handle(JSON.parse(e.data)));
+    socket.addEventListener("message", (e) => handle(JSON.parse(e.data, capital)));
     socket.addEventListener("close", () => {
       dropOutgoing();
       stopRinging();
+      showStatus();
       if (!closed) setTimeout(connect, (delay = Math.min(delay * 2, 15000)));
     });
   };

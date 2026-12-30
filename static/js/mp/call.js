@@ -36,11 +36,43 @@ window.BQCall = (() => {
         label(size, "Expand video");
         video.play().catch(() => {});
       });
-      box.append(video, make("figcaption", { textContent: name }), size);
+      box.append(video, make("figcaption", { textContent: name.charAt(0).toUpperCase() + name.slice(1) }), size);
       tiles.append(box);
     }
     box.querySelector("video").srcObject = media;
     box.querySelector(".video-size").hidden = !media.getVideoTracks().length;
+  };
+
+  /* Lets the player move a floating box out of the way, with a mouse or a finger.
+     It always stays fully on screen. */
+  const draggable = (box) => {
+    let grab = null, moved = false;
+    const place = (x, y) => {
+      const keep = (at, room) => `${Math.max(0, Math.min(at, room))}px`;
+      Object.assign(box.style, {
+        left: keep(x, document.documentElement.clientWidth - box.offsetWidth),
+        top: keep(y, document.documentElement.clientHeight - box.offsetHeight),
+        right: "auto", bottom: "auto", margin: "0",
+      });
+    };
+    /* It grows when a video arrives, and the window can shrink. */
+    const refit = () => { if (moved && box.offsetWidth) place(parseFloat(box.style.left), parseFloat(box.style.top)); };
+    box.classList.add("is-draggable");
+    box.addEventListener("pointerdown", (e) => {
+      if (e.button || e.target.closest("button, a, [popover]")) return;
+      const rect = box.getBoundingClientRect();
+      grab = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      box.setPointerCapture(e.pointerId);
+      e.preventDefault(); // no text selection while dragging
+    });
+    box.addEventListener("pointermove", (e) => {
+      if (!grab) return;
+      moved = true;
+      place(e.clientX - grab.x, e.clientY - grab.y);
+    });
+    for (const type of ["pointerup", "pointercancel"]) box.addEventListener(type, () => { grab = null; });
+    window.addEventListener("resize", refit);
+    new ResizeObserver(refit).observe(box);
   };
 
   const makeDock = () => {
@@ -53,6 +85,7 @@ window.BQCall = (() => {
     box.querySelector("[data-mute]").addEventListener("click", () => toggleMute());
     box.querySelector("[data-end]").addEventListener("click", () => end());
     document.body.append(box);
+    draggable(box);
     return box;
   };
 
@@ -226,6 +259,7 @@ window.BQCall = (() => {
 
   return {
     media,
+    draggable,
     /* A call between two friends, once it has been answered. */
     direct({ callId, name, stream }) { run({ callId, name, ice: [] }, stream); },
     /* The other side hung up, or the call ended somewhere else. */
@@ -233,7 +267,9 @@ window.BQCall = (() => {
     /* Called by the table page each time it is shown. */
     attach({ matchId, ice, root }) {
       const here = page = { matchId, ice, root, slot: root.querySelector("[data-videos]") };
-      root.querySelector("[data-call-join]").addEventListener("click", () => start(here));
+      /* The button offers the table's own call, or ringing a friend wherever they are. */
+      root.querySelector("[data-call-join]").addEventListener("click", () =>
+        window.BQSocial ? window.BQSocial.pickCall(() => start(here)) : start(here));
       root.querySelector("[data-call-leave]").addEventListener("click", end);
       root.querySelector("[data-call-mute]").addEventListener("click", toggleMute);
       paint();
@@ -241,7 +277,7 @@ window.BQCall = (() => {
     },
     /* The page socket also hears call setup; it only matters before this player has joined. */
     heard(name, data) {
-      if (!mine() && data.kind === "join") BQ.toast(`${name} joined the call. Press Join call to talk.`);
+      if (!mine() && data.kind === "join") BQ.toast(`${name} joined the call. Press the call button to talk.`);
     },
   };
 })();

@@ -1,14 +1,7 @@
-/* One WebSocket per page with automatic reconnect and the "appear offline" switch. */
+/* One WebSocket per page with automatic reconnect. */
 window.BQSocket = (onOpen, onMessage) => {
-  const badge = document.querySelector("[data-network]");
-  const toggle = document.querySelector("[data-hidden]");
   const hidden = () => { try { return localStorage.getItem("bq-hidden") === "1"; } catch { return false; } };
   let socket, retry, delay = 1000, closed = false;
-  const show = (online) => {
-    if (!badge) return;
-    badge.textContent = online ? (hidden() ? "offline" : "Online") : "Offline · reconnecting";
-    badge.className = `badge${online && !hidden() ? " badge-success" : ""}`;
-  };
   const send = (message) => {
     if (socket?.readyState !== WebSocket.OPEN) {
       if (message.type !== "typing") BQ.toast("You are offline. Try again in a moment.", "danger");
@@ -22,23 +15,13 @@ window.BQSocket = (onOpen, onMessage) => {
     socket.addEventListener("open", () => {
       delay = 1000;
       send({ type: "status", hidden: hidden() });
-      show(true);
       onOpen();
     });
     socket.addEventListener("message", (e) => { if (!closed) onMessage(JSON.parse(e.data)); });
     socket.addEventListener("close", () => {
-      show(false);
       if (!closed) retry = setTimeout(connect, (delay = Math.min(delay * 2, 15000)));
     });
   };
-  if (toggle) {
-    toggle.checked = hidden();
-    toggle.addEventListener("change", () => {
-      try { localStorage.setItem("bq-hidden", toggle.checked ? "1" : "0"); } catch { /* storage blocked */ }
-      send({ type: "status", hidden: toggle.checked });
-      show(true);
-    });
-  }
   window.addEventListener("beforeunload", () => { closed = true; }, { signal: BQ.signal });
   BQ.onLeave(() => {
     closed = true;

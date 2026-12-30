@@ -121,7 +121,69 @@
     return state.check ? "check" : "move";
   };
 
-  const api = { play, turnEvent, voices: VOICES };
+  /* The ring of an incoming call, repeated until the returned function is called.
+     Muting game sounds does not silence it. */
+  const ringtone = () => {
+    if (!context()) return () => {};
+    const out = audio.createGain();
+    out.connect(audio.destination);
+    const burst = () => {
+      /* Nothing is queued while the browser still blocks sound, so it cannot pile up. */
+      if (audio.state !== "running") return;
+      const now = audio.currentTime + 0.02;
+      [0, 4, 7, 0, 4, 7].forEach((semitones, i) => {
+        const at = now + i * 0.14 + (i > 2 ? 0.2 : 0);
+        const osc = audio.createOscillator(), gain = audio.createGain();
+        osc.frequency.value = 660 * step(semitones);
+        gain.gain.setValueAtTime(0.0001, at);
+        gain.gain.exponentialRampToValueAtTime(0.25, at + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.28);
+        osc.connect(gain).connect(out);
+        osc.start(at);
+        osc.stop(at + 0.3);
+      });
+    };
+    burst();
+    const timer = setInterval(burst, 2200);
+    return () => { clearInterval(timer); out.disconnect(); };
+  };
+
+  /* What the caller hears while the other phone rings: a long two-tone purr, then a pause.
+     Returns the function that stops it. */
+  const ringback = () => {
+    if (!context()) return () => {};
+    const out = audio.createGain();
+    out.connect(audio.destination);
+    const purr = () => {
+      if (audio.state !== "running") return;
+      const now = audio.currentTime + 0.02;
+      for (const pitch of [440, 480]) {
+        const osc = audio.createOscillator(), gain = audio.createGain();
+        osc.frequency.value = pitch;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.1, now + 0.05);
+        gain.gain.setValueAtTime(0.1, now + 1.5);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+        osc.connect(gain).connect(out);
+        osc.start(now);
+        osc.stop(now + 1.65);
+      }
+    };
+    purr();
+    const timer = setInterval(purr, 3500);
+    return () => { clearInterval(timer); out.disconnect(); };
+  };
+
+  /* A soft two-note chime for a new notification. The mute button silences it. */
+  const chime = () => {
+    if (!on || !context() || audio.state !== "running") return;
+    const bell = { wave: "sine", pitch: 880, length: 0.35, bend: 1, ring: 2 };
+    const now = audio.currentTime + 0.01;
+    tone(bell, 880, now, 0.18, 0.14);
+    tone(bell, 1318.5, now + 0.12, 0.35, 0.14);
+  };
+
+  const api = { play, turnEvent, ringtone, ringback, chime, voices: VOICES };
   if (typeof module !== "undefined") {
     module.exports = api;
     return;
@@ -140,6 +202,6 @@
     label();
   });
   /* Browsers only allow sound after the player has touched the page. */
-  document.addEventListener("pointerdown", () => on && context(), { once: true });
+  document.addEventListener("pointerdown", () => context(), { once: true });
   label();
 })();

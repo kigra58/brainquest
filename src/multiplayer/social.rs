@@ -12,7 +12,7 @@ use sqlx::{SqliteConnection, SqlitePool};
 const HISTORY: i64 = 50;
 
 async fn name_of(conn: &mut SqliteConnection, user: i64) -> AppResult<String> {
-    sqlx::query_scalar("SELECT username FROM users WHERE id = ? AND is_active = 1")
+    sqlx::query_scalar("SELECT upper(substr(username, 1, 1)) || substr(username, 2) FROM users WHERE id = ? AND is_active = 1")
         .bind(user)
         .fetch_optional(conn)
         .await?
@@ -53,7 +53,7 @@ pub struct Notification {
 }
 
 const NOTIFICATION: &str = "SELECT n.id, n.category, n.kind, n.body, n.ref, n.actor_id AS actor, \
-    u.username AS name, n.is_read AS read, n.created_at AS at FROM notifications n \
+    upper(substr(u.username, 1, 1)) || substr(u.username, 2) AS name, n.is_read AS read, n.created_at AS at FROM notifications n \
     JOIN users u ON u.id = n.actor_id";
 
 /// Saves a notification under its category and returns it, ready to be pushed.
@@ -206,7 +206,7 @@ struct Friend {
 pub async fn snapshot(pool: &SqlitePool, hub: &Hub, me: i64) -> AppResult<Value> {
     let mut conn = pool.acquire().await?;
     let friends: Vec<Friend> = sqlx::query_as(
-        "SELECT u.id, u.username AS name, (SELECT COUNT(*) FROM direct_messages d \
+        "SELECT u.id, upper(substr(u.username, 1, 1)) || substr(u.username, 2) AS name, (SELECT COUNT(*) FROM direct_messages d \
          WHERE d.from_id = u.id AND d.to_id = f.user_id AND d.read_at IS NULL) AS unread \
          FROM friendships f JOIN users u ON u.id = f.friend_id WHERE f.user_id = ? ORDER BY u.username",
     )
@@ -214,7 +214,7 @@ pub async fn snapshot(pool: &SqlitePool, hub: &Hub, me: i64) -> AppResult<Value>
     .fetch_all(&mut *conn)
     .await?;
     let requests: Vec<(i64, String)> = sqlx::query_as(
-        "SELECT u.id, u.username FROM friend_requests r JOIN users u ON u.id = r.from_id \
+        "SELECT u.id, upper(substr(u.username, 1, 1)) || substr(u.username, 2) FROM friend_requests r JOIN users u ON u.id = r.from_id \
          WHERE r.to_id = ? ORDER BY r.created_at DESC",
     )
     .bind(me)
@@ -490,7 +490,7 @@ pub struct CallLine {
 
 pub async fn call_history(pool: &SqlitePool, me: i64) -> AppResult<Vec<CallLine>> {
     Ok(sqlx::query_as(
-        "SELECT u.id AS other, u.username AS name, c.caller_id = ?1 AS outgoing, c.kind, c.status, \
+        "SELECT u.id AS other, upper(substr(u.username, 1, 1)) || substr(u.username, 2) AS name, c.caller_id = ?1 AS outgoing, c.kind, c.status, \
          c.created_at AS at, CAST(strftime('%s', c.ended_at) - strftime('%s', c.answered_at) AS INTEGER) AS seconds \
          FROM calls c JOIN users u ON u.id = CASE WHEN c.caller_id = ?1 THEN c.callee_id ELSE c.caller_id END \
          WHERE ?1 IN (c.caller_id, c.callee_id) ORDER BY c.created_at DESC, c.rowid DESC LIMIT ?2",

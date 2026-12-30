@@ -135,6 +135,12 @@ async fn register_login_logout_and_sessions() {
     let mut c = client().await;
     c.register("ada").await;
     assert_eq!(c.get("/profile").await.status, 200);
+
+    let r = c.form("/profile/name", &[("username", "no spaces")]).await;
+    assert_eq!(r.status, 400, "{}", r.text);
+    let r = c.form("/profile/name", &[("username", "countess")]).await;
+    assert_eq!(r.location, "/profile?saved=name", "{}", r.text);
+    assert!(c.get("/profile").await.text.contains("Countess"));
     let hash: String =
         sqlx::query_scalar("SELECT password_hash FROM users").fetch_one(&c.pool).await.unwrap();
     assert!(hash.starts_with("$argon2id$"));
@@ -267,7 +273,7 @@ async fn rewards_once_resumes_games_and_unlocks_levels() {
     assert_eq!(stats["level"]["total_xp"], ledger);
 
     let board = c.get("/api/leaderboard?period=all").await;
-    assert!(board.text.contains("solver") && !board.text.contains("example.com"));
+    assert!(board.text.contains("Solver") && !board.text.contains("example.com"));
 }
 
 #[tokio::test]

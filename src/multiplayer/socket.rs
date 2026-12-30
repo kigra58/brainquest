@@ -53,6 +53,10 @@ enum Incoming {
         #[serde(rename = "match")]
         id: String,
     },
+    Restart {
+        #[serde(rename = "match")]
+        id: String,
+    },
     Chat {
         #[serde(rename = "match")]
         id: Option<String>,
@@ -231,6 +235,17 @@ async fn handle(state: &AppState, user: &User, conn: u64, message: Incoming) -> 
         }
         Incoming::Move { id, mv } => {
             service::make_move(&state.pool, user.id, &id, &mv).await?;
+            push_match(state, &id).await;
+        }
+        Incoming::Restart { id } => {
+            if service::restart(&state.pool, user.id, &id).await? {
+                // Boards are told first, so a fresh position is not animated as moves.
+                let room = Room::Match(id.clone());
+                for person in state.hub.watchers(&room) {
+                    state.hub.send_in(person, &room, &json!({"type": "restarted"}).to_string());
+                }
+                push_lobby(state).await;
+            }
             push_match(state, &id).await;
         }
         Incoming::Leave { id } => {

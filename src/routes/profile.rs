@@ -26,6 +26,9 @@ struct ProfilePage {
     overview: stats::Overview,
     history: Vec<stats::HistoryItem>,
     achievements: Vec<achievement::Achievement>,
+    saved: bool,
+    /// Why a new display name was rejected.
+    error: Option<String>,
 }
 
 #[derive(Template)]
@@ -49,15 +52,30 @@ impl SettingsPage {
     }
 }
 
-pub async fn profile(State(state): State<AppState>, v: Visitor) -> Result<Html<String>, AppError> {
+pub async fn profile(
+    State(state): State<AppState>,
+    v: Visitor,
+    Query(q): Query<Saved>,
+) -> Result<Html<String>, AppError> {
+    profile_page(&state, &v, q.saved == "name", None).await
+}
+
+async fn profile_page(
+    state: &AppState,
+    v: &Visitor,
+    saved: bool,
+    error: Option<String>,
+) -> Result<Html<String>, AppError> {
     let user = v.require()?;
     render(ProfilePage {
-        ctx: Ctx::new(&v, "profile"),
+        saved,
+        error,
+        ctx: Ctx::new(v, "profile"),
         email: user.email.clone(),
         joined: user.created_at.chars().take(10).collect(),
         timezone: user.timezone.clone(),
-        overview: stats::overview(&state, user).await?,
-        history: stats::history(&state, user).await?,
+        overview: stats::overview(state, user).await?,
+        history: stats::history(state, user).await?,
         achievements: achievement::list(&state.pool, user.id, &state.levels).await?,
     })
 }
@@ -114,6 +132,30 @@ pub async fn settings(v: Visitor, Query(q): Query<Saved>) -> Result<Html<String>
         _ => None,
     };
     settings_page(&v, saved, None)
+}
+
+#[derive(Deserialize)]
+pub struct NameForm {
+    username: String,
+}
+
+pub async fn name(
+    State(state): State<AppState>,
+    v: Visitor,
+    Form(f): Form<NameForm>,
+) -> Result<Response, AppError> {
+    match auth::set_username(&state, v.require()?, &f.username).await {
+        Ok(()) => Ok(Redirect::to("/profile?saved=name").into_response()),
+        Err(AppError::BadRequest(m)) => {
+            let page = profile_page(&state, &v, false, Some(m)).await?;
+            Ok((StatusCode::BAD_REQUEST, page).into_response())
+        }
+        Err(AppError::Conflict(m)) => {
+            let page = profile_page(&state, &v, false, Some(m)).await?;
+            Ok((StatusCode::CONFLICT, page).into_response())
+        }
+        Err(e) => Err(e),
+    }
 }
 
 #[derive(Deserialize)]

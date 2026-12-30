@@ -2,7 +2,7 @@ use crate::{models::User, utils::date_time};
 use sqlx::SqlitePool;
 
 const COLUMNS: &str =
-    "u.id, u.username, u.email, u.password_hash, u.timezone, u.timezone_changed_at, u.created_at";
+    "u.id, upper(substr(u.username, 1, 1)) || substr(u.username, 2) AS username, u.email, u.password_hash, u.timezone, u.timezone_changed_at, u.created_at";
 
 pub async fn by_email(pool: &SqlitePool, email: &str) -> sqlx::Result<Option<User>> {
     sqlx::query_as(&format!("SELECT {COLUMNS} FROM users u WHERE u.email = ? AND u.is_active = 1"))

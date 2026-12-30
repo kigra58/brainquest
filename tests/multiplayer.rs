@@ -111,6 +111,17 @@ async fn two_players_play_chat_call_and_see_presence() {
     let done = until(&mut bob, "match", |v| v["data"]["status"] == "done").await;
     assert_eq!(done["data"]["state"]["winner"], 0);
 
+    // One player asking is not enough; the board is cleared once both have.
+    send(&mut ada, json!({"type": "restart", "match": id})).await;
+    let asked = until(&mut bob, "match", |v| v["data"]["state"]["restart"] == json!([0])).await;
+    assert_eq!(asked["data"]["status"], "done");
+    send(&mut eve, json!({"type": "restart", "match": id})).await;
+    until(&mut eve, "error", |_| true).await;
+    send(&mut bob, json!({"type": "restart", "match": id})).await;
+    until(&mut bob, "restarted", |_| true).await;
+    let fresh = until(&mut bob, "match", |v| v["data"]["status"] == "active").await;
+    assert_eq!(fresh["data"]["state"]["cells"], json!([0, 0, 0, 0, 0, 0, 0, 0, 0]));
+
     send(&mut ada, json!({"type": "chat", "match": id, "text": "good game"})).await;
     assert_eq!(until(&mut bob, "chat", |_| true).await["line"]["text"], "good game");
     send(&mut ada, json!({"type": "signal", "match": id, "to": bob_id, "data": {"kind": "join"}}))
@@ -119,11 +130,11 @@ async fn two_players_play_chat_call_and_see_presence() {
 
     send(&mut eve, json!({"type": "lobby"})).await;
     let lobby = until(&mut eve, "lobby", |_| true).await;
-    assert_eq!(lobby["data"]["online"], json!(["ada", "bob", "eve"]));
+    assert_eq!(lobby["data"]["online"], json!(["Ada", "Bob", "Eve"]));
     send(&mut ada, json!({"type": "status", "hidden": true})).await;
-    until(&mut eve, "lobby", |v| v["data"]["online"] == json!(["bob", "eve"])).await;
+    until(&mut eve, "lobby", |v| v["data"]["online"] == json!(["Bob", "Eve"])).await;
     bob.close(None).await.unwrap();
-    until(&mut eve, "lobby", |v| v["data"]["online"] == json!(["eve"])).await;
+    until(&mut eve, "lobby", |v| v["data"]["online"] == json!(["Eve"])).await;
 }
 
 #[tokio::test]
@@ -137,7 +148,7 @@ async fn typing_reaches_others_but_not_from_outsiders() {
     }
     send(&mut ada, json!({"type": "typing", "match": null, "on": true})).await;
     let notice = until(&mut bob, "typing", |_| true).await;
-    assert_eq!((notice["from"].as_str(), notice["on"].as_bool()), (Some("ada"), Some(true)));
+    assert_eq!((notice["from"].as_str(), notice["on"].as_bool()), (Some("Ada"), Some(true)));
 
     send(&mut ada, json!({"type": "create", "game": "tictactoe", "private": true})).await;
     let id = until(&mut ada, "go", |_| true).await["match"].clone();
@@ -205,7 +216,7 @@ async fn friends_chat_invite_and_call_and_strangers_cannot() {
     let asked = until(&mut bob, "notify", |_| true).await;
     assert_eq!((asked["item"]["category"].as_str(), asked["item"]["kind"].as_str()), (Some("friend"), Some("request")));
     send(&mut bob, json!({"type": "friendrespond", "from": ada_id, "accept": true})).await;
-    let mine = until(&mut ada, "social", |v| v["data"]["friends"][0]["name"] == "bob").await;
+    let mine = until(&mut ada, "social", |v| v["data"]["friends"][0]["name"] == "Bob").await;
     assert!(!mine.to_string().contains("example.com"), "no email addresses are shared");
 
     send(&mut ada, json!({"type": "message", "to": bob_id, "text": "game?"})).await;
@@ -222,7 +233,7 @@ async fn friends_chat_invite_and_call_and_strangers_cannot() {
 
     send(&mut ada, json!({"type": "call", "to": bob_id, "kind": "video"})).await;
     let call = until(&mut ada, "calling", |_| true).await["call"].clone();
-    assert_eq!(until(&mut bob, "ring", |_| true).await["name"], "ada");
+    assert_eq!(until(&mut bob, "ring", |_| true).await["name"], "Ada");
     send(&mut eve, json!({"type": "callanswer", "call": call, "accept": true})).await;
     until(&mut eve, "error", |_| true).await;
     send(&mut bob, json!({"type": "callanswer", "call": call, "accept": true})).await;

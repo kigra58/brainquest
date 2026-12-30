@@ -94,3 +94,7 @@ p.center { display: block; }
 .hint-row .status { flex: 1 1 12rem; margin: 0; }
 .hint-btn { flex: none; margin-inline-start: auto; border-color: var(--warning); color: var(--warning); }
 .hint-btn .nav-icon { width: 1.35rem; height: 1.35rem; }
+.rename { display: grid; justify-items: center; }
+.rename summary { display: flex; align-items: center; justify-content: center; gap: var(--space-2); cursor: pointer; list-style: none; }
+.rename summary::-webkit-details-marker { display: none; }
+.rename form { width: min(100%, 22rem); margin: var(--space-3) auto 0; }

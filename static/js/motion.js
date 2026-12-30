@@ -80,27 +80,11 @@
         .observe(status, { childList: true });
     }
 
-    /* Confetti when the completion dialog opens. */
+    /* Firecrackers when the completion dialog opens. */
     const dialog = document.querySelector("[data-summary]");
     if (dialog) {
-      const colours = ["#4f46c9", "#e8871e", "#0f8b8d", "#d9467a", "#f2c230"];
-      new MutationObserver(() => {
-        if (!dialog.open) return;
-        for (let i = 0; i < 70; i++) {
-          const piece = document.createElement("i");
-          piece.className = "confetti";
-          piece.style.background = colours[i % colours.length];
-          dialog.append(piece);
-          const x = (Math.random() - 0.5) * 420;
-          const y = -80 - Math.random() * 160;
-          piece.animate([
-            { transform: "translate(0, 0) rotate(0)", opacity: 1 },
-            { transform: `translate(${x * 0.7}px, ${y}px) rotate(${x}deg)`, opacity: 1, offset: 0.35 },
-            { transform: `translate(${x}px, ${260 + Math.random() * 120}px) rotate(${x * 3}deg)`, opacity: 0 },
-          ], { duration: 1300 + Math.random() * 700, easing: "cubic-bezier(.2,.6,.4,1)" })
-            .finished.then(() => piece.remove());
-        }
-      }).observe(dialog, { attributes: true, attributeFilter: ["open"] });
+      new MutationObserver(() => { if (dialog.open) window.BQFireworks?.(); })
+        .observe(dialog, { attributes: true, attributeFilter: ["open"] });
     }
   };
 })();

@@ -342,7 +342,7 @@
       if (game !== "ludo" && game !== "chess") root.replaceChildren();
       renderers[game](root, { ...model, memory });
       /* Redraws of the same position (selection, presence) compare equal and animate nothing. */
-      BQBoardFx(root, game, memory.seen, model.state, model.names);
+      BQBoardFx(root, game, memory.seen, model.state, model.names, model.viewer);
       const event = window.BQSfx?.turnEvent(memory.seen, model.state, model.viewer);
       const arrives = event === "capture" || event === "score" ? (memory.ludo?.landing ?? 0) / 1000 : 0;
       if (event) BQSfx.play(game, event, arrives);

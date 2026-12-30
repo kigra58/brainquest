@@ -53,6 +53,23 @@ pub async fn register(
     Ok(id)
 }
 
+pub async fn set_username(state: &AppState, user: &User, name: &str) -> AppResult<()> {
+    let name = validation::username(name)?;
+    sqlx::query("UPDATE users SET username = ?, updated_at = ? WHERE id = ?")
+        .bind(name)
+        .bind(date_time::now())
+        .bind(user.id)
+        .execute(&state.pool)
+        .await
+        .map_err(|e| match e.as_database_error() {
+            Some(d) if d.is_unique_violation() => {
+                AppError::Conflict("That display name is already taken".into())
+            }
+            _ => e.into(),
+        })?;
+    Ok(())
+}
+
 /// Returns the raw session token; only its hash is stored.
 pub async fn create_session(state: &AppState, user_id: i64, remember: bool) -> AppResult<String> {
     let raw = token::random();

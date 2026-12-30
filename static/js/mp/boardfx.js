@@ -197,8 +197,14 @@
     },
   };
 
-  /* Names the winner over the board until it is pressed or a few seconds pass. */
-  const banner = (root, name) => {
+  /* Confetti over the whole screen and the winner's name, until pressed or a few seconds pass.
+     It sits outside the board, so a redraw cannot wipe it. */
+  let party = null;
+  const endParty = () => { party?.stopFireworks?.(); party?.remove(); party = null; };
+  const celebrate = (name, won) => {
+    endParty();
+    const layer = party = Object.assign(document.createElement("div"), { className: "win-layer" });
+    document.body.append(layer);
     const note = document.createElement("button");
     note.type = "button";
     note.className = "win-banner";
@@ -207,21 +213,23 @@
     const cup = Object.assign(document.createElement("span"), { textContent: "🏆" });
     cup.setAttribute("aria-hidden", "true");
     note.append(cup, Object.assign(document.createElement("strong"), { textContent: name === "You" ? "You win!" : `${name} wins!` }));
-    note.addEventListener("click", () => note.remove());
-    root.append(note);
+    note.addEventListener("click", endParty);
+    layer.append(note);
+    /* No firecrackers for the side that lost. */
+    if (won) layer.stopFireworks = window.BQFireworks?.();
     animate(note, [{ scale: 0, rotate: "-8deg" }, { scale: 1.08, rotate: "2deg" }, { scale: 1, rotate: "0deg" }], { duration: 600, easing: spring });
-    setTimeout(() => note.remove(), 8000);
+    setTimeout(() => party === layer && endParty(), 8000);
+    window.BQ?.onLeave?.(endParty);
   };
 
-  window.BQBoardFx = (root, game, before, state, names) => {
+  window.BQBoardFx = (root, game, before, state, names, viewer) => {
     games[game]?.(root, before, state);
+    if (!won(state)) endParty(); // a new game has started
     /* A win is celebrated once, when it happens. */
     if (before && before.winner === null && won(state)) {
       setTimeout(() => {
-        const board = root.firstElementChild;
-        if (!board) return;
-        burst(root, board.offsetLeft + board.offsetWidth / 2, board.offsetTop + board.offsetHeight / 2, 90, 240);
-        if (game === "ludo") banner(root, names?.[state.winner] ?? "Player " + (state.winner + 1));
+        const mine = state.winner === viewer;
+        if (root.isConnected) celebrate(mine ? "You" : names?.[state.winner] ?? "Player " + (state.winner + 1), mine || viewer === undefined);
       }, 500);
     }
   };

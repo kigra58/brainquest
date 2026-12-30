@@ -29,7 +29,7 @@ fn since(period: &str) -> String {
 pub async fn top(state: &AppState, period: &str, viewer: i64) -> AppResult<Vec<Entry>> {
     let rows: Vec<(i64, i64, String, i64)> = sqlx::query_as(
         "SELECT rank, id, username, xp FROM (\
-           SELECT u.id, u.username, SUM(e.amount) AS xp, \
+           SELECT u.id, upper(substr(u.username, 1, 1)) || substr(u.username, 2) AS username, SUM(e.amount) AS xp, \
                   RANK() OVER (ORDER BY SUM(e.amount) DESC) AS rank \
            FROM xp_events e JOIN users u ON u.id = e.user_id \
            WHERE e.created_at >= ? AND u.is_active = 1 GROUP BY u.id HAVING SUM(e.amount) > 0) \

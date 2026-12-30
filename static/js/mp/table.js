@@ -15,6 +15,20 @@
     return `${state.turn === you ? "Your turn" : `${name(state.turn)}'s turn`}${state.check ? " · Check!" : ""}`;
   };
 
+  /* A new game needs everyone's yes, so the button shows who is still to press it. */
+  const restartState = () => {
+    const asked = view.state?.restart ?? [];
+    const button = $("[data-restart]");
+    button.hidden = view.status === "waiting" || !view.state;
+    const mine = asked.includes(view.you);
+    const names = asked.map((seat) => view.players.find((p) => p.seat === seat)?.name ?? "A player");
+    button.classList.toggle("is-asked", asked.length > 0);
+    button.title = mine ? "Waiting for others to agree" : asked.length ? "Agree to restart" : "Restart game";
+    button.setAttribute("aria-label", button.title);
+    if (!asked.length) return "";
+    return ` · Restart asked by ${mine && asked.length === 1 ? "you" : names.join(", ")} (${asked.length}/${view.players.length})`;
+  };
+
   const copyButton = (code) => {
     const button = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-ghost copy-btn", title: "Copy code" });
     button.setAttribute("aria-label", "Copy code");
@@ -53,7 +67,7 @@
 
   const render = () => {
     const { players, you, status, state, legal } = view;
-    $("[data-status]").textContent = statusText();
+    $("[data-status]").textContent = statusText() + restartState();
     $("[data-board]").closest(".card").classList.toggle("is-waiting", status === "waiting");
     $("[data-players]").replaceChildren(...players.map((p) => {
       const li = document.createElement("li");
@@ -84,9 +98,21 @@
 
   const send = BQSocket(() => send({ type: "watch", match: id }), (msg) => {
     if (msg.type === "match") {
+      const before = view?.state?.restart?.length ?? 0;
+      const asked = msg.data.state?.restart ?? [];
+      if (asked.length > before && !asked.includes(msg.data.you)) {
+        BQ.toast("Restart requested. Press the restart button to agree.");
+        window.BQSfx?.chime();
+      }
       view = msg.data;
       render();
       chat.set(view.chat);
+    } else if (msg.type === "restarted") {
+      draw = null;
+      view = null;
+      $("[data-board]").replaceChildren();
+      document.querySelector(".win-layer")?.remove();
+      BQ.toast("New game");
     } else if (msg.type === "chat") chat.add(msg.line);
     else if (msg.type === "typing") chat.typing(msg.from, msg.on);
     else if (msg.type === "signal") BQCall.heard(msg.name, msg.data);
@@ -96,6 +122,7 @@
   chat = BQChat(send, id);
   BQCall.attach({ matchId: id, ice: JSON.parse(host.dataset.ice), root: host });
   $("[data-start]").addEventListener("click", () => send({ type: "start", match: id }));
+  $("[data-restart]").addEventListener("click", () => send({ type: "restart", match: id }));
   let armed = false;
   $("[data-leave]").addEventListener("click", (e) => {
     /* A second press confirms, so one stray click cannot resign a game. */
