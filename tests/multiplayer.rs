@@ -144,3 +144,37 @@ async fn typing_reaches_others_but_not_from_outsiders() {
     send(&mut bob, json!({"type": "typing", "match": id, "on": true})).await;
     until(&mut bob, "error", |_| true).await;
 }
+
+#[tokio::test]
+async fn six_players_all_chat_and_reach_each_other_for_a_call() {
+    let (addr, state) = server().await;
+    let mut players = Vec::new();
+    for name in ["ada", "bob", "cal", "dee", "eli", "fay"] {
+        let (id, _, socket) = player(addr, &state, name).await;
+        players.push((id, socket));
+    }
+    let host = &mut players[0].1;
+    send(host, json!({"type": "create", "game": "ludo", "seats": 6, "private": true})).await;
+    let id = until(host, "go", |_| true).await["match"].as_str().unwrap().to_string();
+    send(host, json!({"type": "watch", "match": id})).await;
+    let code = until(host, "match", |_| true).await["data"]["code"].clone();
+    for (_, socket) in players.iter_mut().skip(1) {
+        send(socket, json!({"type": "join", "code": code})).await;
+        send(socket, json!({"type": "watch", "match": id})).await;
+        until(socket, "match", |_| true).await;
+    }
+
+    for from in 0..6 {
+        let text = format!("hello from {from}");
+        send(&mut players[from].1, json!({"type": "chat", "match": id, "text": text})).await;
+        for (_, socket) in players.iter_mut() {
+            until(socket, "chat", |v| v["line"]["text"] == text.as_str()).await;
+        }
+        for to in (0..6).filter(|&to| to != from) {
+            let (sender, receiver) = (players[from].0, players[to].0);
+            let message = json!({"type": "signal", "match": id, "to": receiver, "data": {}});
+            send(&mut players[from].1, message).await;
+            until(&mut players[to].1, "signal", |v| v["from"] == sender).await;
+        }
+    }
+}

@@ -76,7 +76,7 @@ window.BQCall = (() => {
     }
     if (!page) return;
     const $ = (s) => page.root.querySelector(s);
-    $("[data-call-status]").textContent = !here ? "Not in a call" : call.peers.size ? `In a call with ${call.peers.size}` : "Waiting for others to join the call";
+    $("[data-call-status]").textContent = !here ? "Not in a call" : call.peers.size ? `${call.peers.size + 1} of ${Math.max(call.players.length, call.peers.size + 1)} players in the call` : "Waiting for others to join the call";
     $("[data-call-join]").hidden = here;
     for (const s of ["[data-call-leave]", "[data-call-mute]"]) $(s).hidden = !here;
     $("[data-call-mute]").setAttribute("aria-pressed", here && muted);
@@ -113,15 +113,25 @@ window.BQCall = (() => {
     return peer;
   };
 
-  const flush = async (peer) => { for (const c of peer.queued.splice(0)) await peer.pc.addIceCandidate(c); };
+  /* A candidate left over from a replaced connection is refused, which is harmless. */
+  const addCandidate = (peer, candidate) => peer.pc.addIceCandidate(candidate).catch(() => {});
+  const flush = async (peer) => { for (const c of peer.queued.splice(0)) await addCandidate(peer, c); };
 
   const receive = async (from, name, data) => {
     if (data.kind === "join") {
-      const peer = connect(from, name);
-      await peer.pc.setLocalDescription(await peer.pc.createOffer());
+      const current = call, peer = connect(from, name);
+      peer.offering = true;
+      try {
+        await peer.pc.setLocalDescription(await peer.pc.createOffer());
+      } catch (error) {
+        if (current.peers.get(from) === peer) throw error;
+        return; // replaced while the offer was being made
+      }
       signal(from, { description: peer.pc.localDescription });
     } else if (data.kind === "leave") drop(from);
     else if (data.description?.type === "offer") {
+      /* Both pressed Join at once, so both are offering. The lower player id keeps its offer. */
+      if (call.peers.get(from)?.offering && call.me < from) return;
       const peer = connect(from, name);
       await peer.pc.setRemoteDescription(data.description);
       await flush(peer);
@@ -129,11 +139,11 @@ window.BQCall = (() => {
       signal(from, { description: peer.pc.localDescription });
     } else if (data.description?.type === "answer") {
       const peer = call.peers.get(from);
-      if (peer) { await peer.pc.setRemoteDescription(data.description); await flush(peer); }
+      if (peer) { peer.offering = false; await peer.pc.setRemoteDescription(data.description); await flush(peer); }
     } else if (data.candidate) {
       const peer = call.peers.get(from);
       if (!peer) return;
-      if (peer.pc.remoteDescription) await peer.pc.addIceCandidate(data.candidate);
+      if (peer.pc.remoteDescription) await addCandidate(peer, data.candidate);
       else peer.queued.push(data.candidate);
     }
   };
@@ -178,7 +188,7 @@ window.BQCall = (() => {
     joining = true;
     let stream;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: root.querySelector("[data-call-camera]").checked });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: root.querySelector("[data-call-camera]").checked && { width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 24 } } });
     } catch {
       return BQ.toast("The microphone or camera could not be used. Check the browser permission.", "danger");
     } finally {
@@ -206,7 +216,7 @@ window.BQCall = (() => {
     },
     /* The page socket also hears call setup; it only matters before this player has joined. */
     heard(name, data) {
-      if (!mine() && data.kind === "join") BQ.toast(`${name} started a call. Press Join call to answer.`);
+      if (!mine() && data.kind === "join") BQ.toast(`${name} joined the call. Press Join call to talk.`);
     },
   };
 })();

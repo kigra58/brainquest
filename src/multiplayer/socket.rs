@@ -13,8 +13,10 @@ use serde_json::{json, Value};
 use std::time::Duration;
 
 pub const MAX_MESSAGE: usize = 32 * 1024;
-/// Messages accepted from one connection per ten seconds (call setup is chatty).
+/// Messages accepted from one connection per ten seconds.
 const RATE: usize = 150;
+/// Call setup is chatty, up to five connections at once, so it is counted on its own.
+const SIGNAL_RATE: usize = 600;
 
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "lowercase")]
@@ -216,7 +218,7 @@ pub async fn run(mut socket: WebSocket, state: AppState, user: User, session_tok
     };
     push_presence(&state, user.id).await;
     let mut heartbeat = tokio::time::interval(Duration::from_secs(30));
-    let (mut window, mut count) = (tokio::time::Instant::now(), 0);
+    let (mut window, mut count, mut signals) = (tokio::time::Instant::now(), 0, 0);
     loop {
         tokio::select! {
             queued = outgoing.recv() => {
@@ -235,15 +237,22 @@ pub async fn run(mut socket: WebSocket, state: AppState, user: User, session_tok
                     Some(Ok(_)) => continue,
                 };
                 if window.elapsed() > Duration::from_secs(10) {
-                    (window, count) = (tokio::time::Instant::now(), 0);
+                    (window, count, signals) = (tokio::time::Instant::now(), 0, 0);
                 }
-                count += 1;
-                let result = if count > RATE {
+                let message = serde_json::from_str::<Incoming>(&text);
+                let over = if matches!(message, Ok(Incoming::Signal { .. })) {
+                    signals += 1;
+                    signals > SIGNAL_RATE
+                } else {
+                    count += 1;
+                    count > RATE
+                };
+                let result = if over {
                     Err(AppError::TooManyRequests)
                 } else if !signed_in().await {
                     break;
                 } else {
-                    match serde_json::from_str(&text) {
+                    match message {
                         Ok(message) => handle(&state, &user, conn, message).await,
                         Err(_) => Err(AppError::bad("Unknown message")),
                     }

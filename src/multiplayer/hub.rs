@@ -6,7 +6,7 @@ use std::{
 use tokio::sync::mpsc;
 
 /// Messages a slow client may have waiting before new ones are dropped.
-const BACKLOG: usize = 64;
+const BACKLOG: usize = 256;
 /// Tabs one account may keep connected.
 const MAX_CONNECTIONS: usize = 6;
 
