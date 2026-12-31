@@ -387,7 +387,7 @@ pub async fn lobby(pool: &SqlitePool, hub: &Hub, viewer: i64) -> AppResult<Value
         open.into_iter().filter(|t| t.host_id != viewer && hub.is_online(t.host_id)).collect();
     let mine: Vec<Table> = sqlx::query_as(&format!(
         "{TABLES} WHERE m.status <> 'done' AND m.id IN (SELECT match_id FROM match_players \
-         WHERE user_id = ?) ORDER BY m.updated_at DESC LIMIT 10"
+         WHERE user_id = ?) ORDER BY m.updated_at DESC LIMIT 200"
     ))
     .bind(viewer)
     .fetch_all(&mut *conn)

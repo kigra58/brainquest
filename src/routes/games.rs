@@ -4,7 +4,7 @@ use crate::{
     errors::{ApiError, AppError},
     games::DIFFICULTIES,
     middleware::authentication::Visitor,
-    services::{game, progress as completion, stats},
+    services::{daily, game, progress as completion, stats},
 };
 use askama::Template;
 use axum::{
@@ -20,6 +20,8 @@ use serde_json::{json, Value};
 struct CatalogPage {
     ctx: Ctx,
     games: Vec<stats::GameCard>,
+    /// Today's challenge; guests have none.
+    challenge: Option<daily::Challenge>,
 }
 
 #[derive(Template)]
@@ -36,7 +38,11 @@ struct GamePage {
 
 pub async fn catalog(State(state): State<AppState>, v: Visitor) -> Result<Html<String>, AppError> {
     let games = stats::game_cards(&state, v.user.as_ref().map(|u| u.id)).await?;
-    render(CatalogPage { ctx: Ctx::new(&v, "games"), games })
+    let challenge = match &v.user {
+        Some(user) => Some(daily::today(&state, user).await?),
+        None => None,
+    };
+    render(CatalogPage { ctx: Ctx::new(&v, "games"), games, challenge })
 }
 
 #[derive(Deserialize)]

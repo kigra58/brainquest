@@ -85,6 +85,9 @@
     leave.title = waiting ? "Leave table" : "Resign";
     leave.setAttribute("aria-label", leave.title);
     leave.classList.toggle("is-resign", !waiting);
+    const help = $("[data-how-to]");
+    BQHowTo(help, view.game);
+    help.hidden = false;
     const board = $("[data-board]");
     if (!state) {
       board.replaceChildren(status === "waiting" ? lobbyPanel() : Object.assign(document.createElement("p"), { className: "empty", textContent: "The game did not start." }));

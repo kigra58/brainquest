@@ -5,6 +5,7 @@
 <template data-lib="/static/js/mp/chessboard.js"></template>
 <template data-lib="/static/js/mp/boardfx.js"></template>
 <template data-lib="/static/js/mp/boards.js"></template>
+<template data-lib="/static/js/mp/howto.js"></template>
 <template data-run="/static/js/mp/table.js"></template>
 {% endblock %}
 {% block content %}
@@ -24,6 +25,10 @@
     </section>
     <aside class="stack">
       <div class="card"><h2>Players</h2><ul class="players" data-players></ul></div>
+      <section class="card how-to" data-how-to hidden>
+        <h2><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1v13c3-1 6-.5 8 1 2-1.5 5-2 8-1V5c-3-1-6-.5-8 1zM12 6v13"/></svg>How to play</h2>
+        <ol class="how-steps"></ol>
+      </section>
       <div class="card stack">
         <div class="call-head"><h2>Call</h2><p class="small muted" data-call-status>Not in a call</p></div>
         <div class="videos" data-videos></div>

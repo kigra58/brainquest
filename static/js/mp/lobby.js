@@ -12,11 +12,14 @@
     li.append(text, button);
     return li;
   };
-  const fill = (selector, items, empty) => {
-    const list = $(selector);
-    list.replaceChildren(...items);
-    if (!items.length) list.append(Object.assign(document.createElement("li"), { className: "empty", textContent: empty }));
-  };
+  const showOpen = BQInfinite($("[data-open]"), {
+    empty: "No open tables. Start one above.",
+    row: (t) => row(names[t.game], `by ${t.host} · ${t.taken}/${t.seats}`, "Join", () => send({ type: "join", code: t.code })),
+  });
+  const showMine = BQInfinite($("[data-mine]"), {
+    empty: "No games in progress.",
+    row: (t) => row(names[t.game], `${t.status === "waiting" ? "waiting" : "in progress"} · code ${t.code}`, "Open", () => BQ.visit(`/play/${t.id}`)),
+  });
   const send = BQSocket(() => send({ type: "lobby" }), (msg) => {
     if (msg.type === "go") BQ.visit(`/play/${msg.match}`);
     else if (msg.type === "chat") chat.add(msg.line);
@@ -26,8 +29,8 @@
       const { online, open, mine, chat: lines } = msg.data;
       $("[data-count]").textContent = online.length;
       $("[data-online]").replaceChildren(...online.map((n) => Object.assign(document.createElement("span"), { className: "badge badge-success", textContent: n })));
-      fill("[data-open]", open.map((t) => row(names[t.game], `by ${t.host} · ${t.taken}/${t.seats}`, "Join", () => send({ type: "join", code: t.code }))), "No open tables. Start one above.");
-      fill("[data-mine]", mine.map((t) => row(names[t.game], `${t.status === "waiting" ? "waiting" : "in progress"} · code ${t.code}`, "Open", () => { BQ.visit(`/play/${t.id}`); })), "No games in progress.");
+      showOpen(open);
+      showMine(mine);
       chat.set(lines);
     }
   });

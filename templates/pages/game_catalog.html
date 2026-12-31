@@ -2,5 +2,21 @@
 {% block title %}All Games{% endblock %}
 {% block content %}
 <h1>All Games</h1>
+{% if let Some(c) = challenge %}
+<section class="card daily row between wrap">
+  <div class="row">
+    <img src="/static/icons/{{ c.slug }}.svg" alt="" width="56" height="56">
+    <div>
+      <p class="label">Daily challenge</p>
+      <h2>{{ c.name }} · {{ c.difficulty_name() }}</h2>
+      <p class="small muted">{% if c.completed %}Completed. Come back tomorrow.{% else %}Worth +{{ c.bonus_xp }} bonus XP.{% endif %}</p>
+    </div>
+  </div>
+  <div class="row wrap">
+    <a href="/daily-challenge" class="small">Weekly collection and history</a>
+    {% if !c.completed %}<a class="btn btn-primary" href="/games/{{ c.slug }}?daily=1">Play now</a>{% endif %}
+  </div>
+</section>
+{% endif %}
 <div class="grid grid-3">{% for g in games %}{% include "components/game_card.html" %}{% endfor %}</div>
 {% endblock %}

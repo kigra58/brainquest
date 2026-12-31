@@ -47,6 +47,7 @@
     $("#seats-field").hidden = !many.includes(game);
     state = (!fresh && restore()) || BQRules[game].start(seats);
     $("#title").textContent = titles[game];
+    BQHowTo($("#how-to"), game);
     draw = BQBoards($("#board"), game);
     render();
   };
@@ -67,6 +68,7 @@
     const open = Object.hasOwn(titles, wanted);
     $("#picker").hidden = open;
     $("#play").hidden = !open;
+    $("#how-to").hidden = !open;
     clearTimeout(timer);
     if (!open) {
       $("#title").textContent = heading;
