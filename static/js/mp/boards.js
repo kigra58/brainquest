@@ -66,6 +66,9 @@
     return { top: ((cell[0] + 0.5) / 15) * 100, left: ((cell[1] + 0.5) / 15) * 100 };
   };
 
+  /* Board text is sized from --u, 1% of the board's width. */
+  const sizer = new ResizeObserver((entries) => entries.forEach(({ target, contentRect }) => target.style.setProperty("--u", `${contentRect.width / 100}px`)));
+
   function yardParts(yard) {
     const base = el("div", "base");
     for (let i = 0; i < 4; i++) base.append(el("i", "slot"));
@@ -121,7 +124,10 @@
 
   function ludo(root, { state, legal, seat, onMove, memory, names }) {
     const arms = state.tokens.length > 4 ? 6 : 4;
-    if (memory.ludo?.arms !== arms) memory.ludo = arms === 6 ? buildHexLudo() : buildLudo();
+    if (memory.ludo?.arms !== arms) {
+      memory.ludo = arms === 6 ? buildHexLudo() : buildLudo();
+      sizer.observe(memory.ludo.grid);
+    }
     const view = memory.ludo;
     const goal = arms * 13 + 4;
     view.plates.forEach(({ yard, plate }, colour) => {

@@ -49,6 +49,8 @@ Sign in once (`docker login`, or sign in to Docker Desktop), then from the proje
 ```sh
 docker build --platform linux/amd64 -t kigra58/brainquest:latest .
 docker push kigra58/brainquest:latest
+
+ Local Build:  docker compose up -d --build
 ```
 
 Then redeploy the app on the server (in Coolify, click **Redeploy**) so it pulls the new image.

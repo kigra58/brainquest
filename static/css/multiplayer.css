@@ -13,24 +13,25 @@
 .sq.check { background-image: radial-gradient(circle, rgb(239 68 68 / .85), transparent 72%); }
 .sq.target::after { content: ""; position: absolute; inset: 36%; border-radius: 50%; background: rgb(16 185 129 / .85); }
 .sq[tabindex="-1"] { cursor: default; }
-/* Ludo: a cream board in a wooden frame. */
-.ludo { position: relative; display: grid; grid-template: repeat(15, minmax(0, 1fr)) / repeat(15, minmax(0, 1fr)); width: min(100%, 600px); aspect-ratio: 1; padding: 0; background: #fffaf0; border: 10px solid #7a4a21; border-radius: 22px; box-shadow: 0 0 0 3px #b9813f, 0 24px 50px rgb(0 0 0 / .45), inset 0 0 18px rgb(122 74 33 / .25); container-type: inline-size; }
-.ludo .path { display: grid; place-content: center; border: 1px solid #d9cbb0; background: #fffdf7; color: #a58a5c; font-size: 3.4cqw; line-height: 1; }
+/* Ludo: a cream board in a wooden frame. --u is 1% of its width, set in boards.js. Do not use
+   container-type here: it breaks Chrome's layout on this board and crashes the tab. */
+.ludo { position: relative; display: grid; grid-template: repeat(15, minmax(0, 1fr)) / repeat(15, minmax(0, 1fr)); width: min(100%, 600px); aspect-ratio: 1; padding: 0; background: #fffaf0; border: 10px solid #7a4a21; border-radius: 22px; box-shadow: 0 0 0 3px #b9813f, 0 24px 50px rgb(0 0 0 / .45), inset 0 0 18px rgb(122 74 33 / .25); }
+.ludo .path { display: grid; place-content: center; border: 1px solid #d9cbb0; background: #fffdf7; color: #a58a5c; font-size: calc(var(--u, 4px) * 3.4); line-height: 1; }
 .ludo .lane.l0, .ludo .start.l0 { background: #e5484d; } .ludo .lane.l1, .ludo .start.l1 { background: #2f9e5b; }
 .ludo .lane.l2, .ludo .start.l2 { background: #f2b705; } .ludo .lane.l3, .ludo .start.l3 { background: #3b72e0; }
 .ludo .start { color: #fff; font-weight: 900; }
-.ludo .star { background: #fdf0c8; color: #d18a00; font-size: 4.6cqw; }
+.ludo .star { background: #fdf0c8; color: #d18a00; font-size: calc(var(--u, 4px) * 4.6); }
 .l0 { background: #e5484d; color: #fff; } .l1 { background: #2f9e5b; color: #fff; } .l2 { background: #f2b705; color: #1d1b33; } .l3 { background: #3b72e0; color: #fff; }
 .y0 { --c: #e5484d; --d: #a8242a; } .y1 { --c: #2f9e5b; --d: #17683a; } .y2 { --c: #f2b705; --d: #a87d00; } .y3 { --c: #3b72e0; --d: #1f479c; }
 .yard { position: relative; margin: 1.5%; border-radius: 16px; background: linear-gradient(145deg, var(--c), var(--d)); box-shadow: inset 0 2px 0 rgb(255 255 255 / .35), inset 0 -4px 10px rgb(0 0 0 / .25); }
 .yard .base { position: absolute; inset: 15%; display: grid; grid-template: 1fr 1fr / 1fr 1fr; place-items: center; border-radius: 18px; background: #fffaf0; box-shadow: inset 0 3px 10px rgb(0 0 0 / .18); }
 .yard .slot { width: 52%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--c) 22%, #fffaf0); border: 2px solid var(--c); box-shadow: inset 0 2px 5px rgb(0 0 0 / .2); }
-.yard .plate { position: absolute; left: 0; right: 0; bottom: 2%; text-align: center; color: #fff; font-weight: 800; font-size: 2.8cqw; text-shadow: 0 1px 3px rgb(0 0 0 / .6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-inline: 4px; }
+.yard .plate { position: absolute; left: 0; right: 0; bottom: 2%; text-align: center; color: #fff; font-weight: 800; font-size: calc(var(--u, 4px) * 2.8); text-shadow: 0 1px 3px rgb(0 0 0 / .6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-inline: 4px; }
 .yard.turn { animation: yard 1.2s ease-in-out infinite; }
 @keyframes yard { 50% { box-shadow: 0 0 0 4px #fff, 0 0 22px 6px var(--c); } }
 .yard.empty-seat { filter: saturate(.45) brightness(.92); }
 .ludo .goal { display: grid; place-content: center; background: conic-gradient(from -45deg, #2f9e5b 25%, #f2b705 0 50%, #3b72e0 0 75%, #e5484d 0); border: 2px solid #fffaf0; }
-.ludo .goal span { display: grid; place-content: center; width: 8cqw; height: 8cqw; border-radius: 50%; background: #fffaf0; color: #e0a100; font-size: 5cqw; box-shadow: 0 2px 8px rgb(0 0 0 / .35); }
+.ludo .goal span { display: grid; place-content: center; width: calc(var(--u, 4px) * 8); height: calc(var(--u, 4px) * 8); border-radius: 50%; background: #fffaf0; color: #e0a100; font-size: calc(var(--u, 4px) * 5); box-shadow: 0 2px 8px rgb(0 0 0 / .35); }
 /* Tokens are glossy pawns seen from above. */
 .token { position: absolute; width: 5.8%; aspect-ratio: 1; padding: 0; translate: -50% -55%; border-radius: 50%; border: 2px solid #fff; z-index: 1; box-shadow: 0 4px 0 var(--d), 0 7px 8px rgb(0 0 0 / .4); background: radial-gradient(circle at 34% 28%, #fff 0 8%, var(--c) 34%, var(--d) 100%); }
 .token::after { content: ""; position: absolute; inset: 27%; border-radius: 50%; border: 2px solid rgb(255 255 255 / .75); }
@@ -41,11 +42,11 @@
 /* Five and six players: six arms around a hexagon on a round board. */
 .ludo.hex { display: block; border-radius: 50%; }
 .ludo.hex .path, .ludo.hex .yard, .ludo.hex .goal { position: absolute; translate: -50% -50%; }
-.ludo.hex .path { width: 5%; height: 5%; font-size: 2.8cqw; }
-.ludo.hex .star { font-size: 3.4cqw; }
+.ludo.hex .path { width: 5%; height: 5%; font-size: calc(var(--u, 4px) * 2.8); }
+.ludo.hex .star { font-size: calc(var(--u, 4px) * 3.4); }
 .ludo.hex .yard { width: 22%; height: 22%; margin: 0; border-radius: 50%; }
 .ludo.hex .yard .base { inset: 18%; }
-.ludo.hex .yard .plate { bottom: 2%; padding-inline: 12%; font-size: 1.9cqw; }
+.ludo.hex .yard .plate { bottom: 2%; padding-inline: 12%; font-size: calc(var(--u, 4px) * 1.9); }
 .ludo.hex .goal { top: 50%; left: 50%; width: 30%; height: 30%; border: 0; clip-path: polygon(6.7% 25%, 50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%); background: conic-gradient(from 240deg, #e5484d 60deg, #2f9e5b 0 120deg, #f2b705 0 180deg, #3b72e0 0 240deg, #8e4ec6 0 300deg, #f76b15 0); }
 .ludo.hex .token { width: 4.4%; }
 .ludo .lane.l4, .ludo .start.l4 { background: #8e4ec6; } .ludo .lane.l5, .ludo .start.l5 { background: #f76b15; }
@@ -323,7 +324,7 @@
 .topbar-title { display: flex; align-items: center; gap: var(--space-3); min-width: 0; margin-right: auto; }
 .topbar-title h1 { margin: 0; font-size: var(--text-lg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .topbar:has(.topbar-title:not(:empty)) .menu-btn { margin-right: 0; }
-[data-page-head]:empty + * { margin-left: auto; }
+[data-page-head]:empty + .row { margin-left: auto; }
 .sound-btn .sound-off, .sound-btn[aria-pressed="true"] .sound-on { display: none; }
 .sound-btn[aria-pressed="true"] .sound-off { display: block; }
 .leave-btn .icon-resign, .leave-btn.is-resign .icon-leave { display: none; }
@@ -345,7 +346,7 @@
 .wait-code { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--space-3); width: 100%; padding: var(--space-4); border: 2px dashed var(--border); border-radius: var(--radius-sm); }
 .wait-code strong { font-size: 1.75rem; letter-spacing: .12em; }
 .wait-code .copy-btn { margin: 0; }
-.wait-seats { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); gap: var(--space-3); width: 100%; margin: 0; padding: 0; }
+.wait-seats { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); width: 100%; margin: 0; padding: 0; }
 .wait-seats li { display: grid; gap: var(--space-1); padding: var(--space-4) var(--space-3); border: 1px dashed var(--border); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
 .wait-seats li.is-taken { border-style: solid; background: var(--surface-2); }
 .table-head { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; align-items: center; gap: var(--space-3); }
@@ -420,3 +421,22 @@ button.nav-link { width: 100%; border: 0; background: none; font: inherit; font-
 .win-layer { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
 .fireworks { position: fixed; inset: 0; z-index: 70; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; pointer-events: none; }
 .win-layer .win-banner { position: fixed; pointer-events: auto; }
+/* Table page on wide screens: use the full width and give the game most of it. --board keeps a
+   large board inside the window's height. The top bar widens too, so the edges stay in line. */
+@media (min-width: 1041px) {
+  .shell-main:has(.table-layout) > .topbar { width: calc(100% - 2 * var(--space-4)); }
+  .shell-main:has(.table-layout) > .page { max-width: none; padding-inline: var(--space-4); }
+  .shell-main .table-layout { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); --board: clamp(460px, 100vh - 200px, 800px); }
+  .shell-main .table-layout .card > .mp-board > :is(.chess, .cb-wrap, .ludo, .reversi, .gomoku, .dots, .four) { width: min(94%, var(--board)); }
+  .shell-main .table-layout .card > .mp-board > .wait-panel { max-width: 760px; }
+}
+/* Call card: title, status and buttons share one row, videos go underneath. It wraps if narrow. */
+.card:has(> .call-head) { display: flex; flex-wrap: wrap; align-items: center; }
+.card > .call-head { flex: 1 1 11rem; }
+.card:has(> .call-head) > .videos { order: 1; flex-basis: 100%; }
+/* Ludo on wide screens: the die sits beside the board, so both are in view. */
+@media (min-width: 1041px) {
+  .table-layout .mp-board:has(> .ludo) { grid-template-columns: minmax(0, 1fr) 12rem; align-items: center; }
+  .table-layout .mp-board > .ludo-bar { flex-direction: column; text-align: center; }
+  .table-layout .ludo-bar .ludo-info { justify-items: center; min-width: 0; }
+}
